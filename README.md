@@ -1,0 +1,73 @@
+# MPDD Qwen3-VL 质检大模型微调
+
+在单卡 16 GB 笔记本上，用 **Qwen3-VL-4B-Instruct + LoRA SFT** 把通用多模态模型微调成工业缺陷 VQA 质检助手。数据为 MPDD 六类金属件，留出集 291 张，六类均衡准确率最高 **93.98%**（基座 71.78%）。
+
+本仓库同时包含**实验结果、模型架构/训练配置、训练标注与划分、12 张样例图、6 页离线手册与 3 份 marimo 教程**。模型权重与 MPDD 原始图像因体积和再分发许可不在此仓库。
+
+![准确率矩阵](deliverables/figures/accuracy_matrix.png)
+
+## 结果
+
+| 设置 | 模型 / 提示 | 宏平均 |
+|---|---|---:|
+| `base-direct-262k` | 基座 / 直接 | 71.78 |
+| `base-reasoning` | 基座 / 推理 | 60.73 |
+| `ft-direct-direct` | 微调·直接答案 / 直接 | **93.98** |
+| `ft-direct-reasoning` | 微调·直接答案 / 推理 | 74.87 |
+| `ft-cot-generic-direct` | 微调·通用 CoT / 直接 | 80.27 |
+| `ft-cot-generic-reasoning` | 微调·通用 CoT / 推理 | 87.74 |
+| `ft-cot-prior-direct` | 微调·缺陷先验 CoT / 直接 | 78.46 |
+| `ft-cot-prior-reasoning` | 微调·缺陷先验 CoT / 推理 | 88.89 |
+
+指标为六类均衡准确率：每类 `(正常准确率 + 异常准确率) / 2`，再对六类取宏平均。另有 `base-direct`（1,003,520 像素留档）71.46。逐题回答、分类准确率与元数据在 [`deliverables/results/`](deliverables/results/)，汇总见 [`deliverables/summary.csv`](deliverables/summary.csv)。
+
+## 仓库内容
+
+| 路径 | 内容 |
+|---|---|
+| [`collab/`](collab/) | 6 页离线手册（`dist/index.html`）、共享 CSS/JS、3 份 marimo 教程与 GRPO 奖励工作纸 |
+| [`deliverables/`](deliverables/) | 9 组评估的 `accuracy.csv`、逐题 `answers.json`、`metadata.json`、3 张图 |
+| [`data/`](data/) | MPDD 训练标注、划分、291 题留出题库、12 张样例图；数据卡见 [`data/README.md`](data/README.md) |
+| [`configs/`](configs/) | 三种 LoRA 训练 YAML、实际 adapter 配置、模型结构配置 |
+| [`docs/`](docs/) | [实验报告](docs/report.md)、[模型架构与训练设置](docs/architecture.md) |
+
+## 快速开始
+
+```bash
+git clone <this-repo>
+cd mpdd-qwen3vl-qc
+# 直接双击打开
+collab/dist/index.html
+```
+
+- 30 分钟读懂：`collab/dist/index.html` → `handbook.html`
+- 2 小时复现：`collab/dist/reproduce.html`
+- 数据/评估教程：`collab/dist/tutorial_01.html`、`tutorial_03.html`
+- GRPO 奖励设计：`collab/dist/grpo.html`、`tutorial_04.html`
+
+手册是纯静态 HTML，`file://` 下可用；WASM 教程首次打开需要联网加载 Pyodide。
+
+## 数据与权重
+
+- **训练标注**：`data/sft/` 三种答案格式各 1,389 条，路径使用 `mpdd/` 与 `references512/` 相对前缀。
+- **获取原图**：MPDD（`xcyao00/MMR-AD`，`mpdd.zip`，SHA-256 `017f808398011a01bd9c559cda9f3d9d572e270b210512b48f1f062cd02a7b8c`）。
+- **未发布**：MPDD 原始图像/mask/参考图（约 1.8 GB）、LoRA adapter（每个约 132 MB）、合并权重（每个约 8.8 GB）、训练日志。
+- **样例**：`data/samples/` 含 6 类 × 正常/异常共 12 张图与标注清单。
+
+## 方法与诚实边界
+
+- 基座 Qwen3-VL-4B-Instruct；LoRA r=16、alpha=32、dropout=0.05、`target=all`，冻结视觉塔与投影层；bf16；522 步。
+- 留出集是**内部划分**，不是 MPDD 官方测试集；异常训练图来自原测试集的一部分。
+- 单 seed、单次分层划分；`connector` 留出异常仅 6 张，百分比方差大。
+- CoT 是按标签与 mask 程序化生成的**合成监督**，不代表模型真实推理。
+- **未执行真实 GRPO**；`collab/` 中只有奖励设计、组内优势计算与 best-of-G 推理时重排。16 GB 显存跑不动真实 GRPO。
+
+## 许可
+
+- 代码（`collab/assets/js`、`collab/build.py` 等）：MIT，见 [`LICENSE`](LICENSE)。
+- 文档、报告与教材：CC BY 4.0，见 [`LICENSE-docs`](LICENSE-docs)。
+- 数据标注与样例图遵循 MPDD 原始数据集条款；如不允许再分发样例图，请删除 `data/samples/*.png`。
+
+## 作者
+
+GitHub：[@Totheinfinity66y](https://github.com/Totheinfinity66y)

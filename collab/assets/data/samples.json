@@ -1,0 +1,112 @@
+{
+  "question": {
+    "image": "bracket_brown/test/bend_and_parts_mismatch/013.png",
+    "class": "bracket_brown",
+    "text": "Question 1: This is a image of bracket_brown Is there any defect in the object? \nA. Yes.\nB. No.",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "correct": "A",
+    "normal": false
+  },
+  "note": "8 条回答来自 8 个不同评估设置（4 个模型 × 2 种提示），不是同一策略的 G 次采样。这里只演示奖励函数如何改变选择，不构成 GRPO 实验结果。",
+  "items": [
+    {
+      "setting": "base-direct-262k",
+      "label": "基座 / 直接提示",
+      "model": "base",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "response": "A",
+      "answer": "A",
+      "correct": true,
+      "format_valid": true,
+      "chars": 1
+    },
+    {
+      "setting": "base-reasoning",
+      "label": "基座 / 推理提示",
+      "model": "base",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "response": "Step 1: Compare the query image (Picture 2) with the normal sample (Picture 1).\nBoth images show the same L-shaped metal bracket hanging against a green background.\nStep 2: Examine the bracket in the query image for any deviations from the normal sample.\nIn Picture 1 (normal sample), the bracket has a clean, straight vertical arm and a straight horizontal arm, with no extra bends.\nIn Picture 2 (query image), the bracket appears identical: the vertical arm is straight, the horizontal arm is straight, and there are no visible extra bends or mismatches.\nStep 3: Check for the specific defects mentioned in the defect descriptions.\nThe defect descriptions mention \"Extra Bending\" and \"Mismatched Screw Parts\".\nIn Picture 2, there is no extra bending.\nThere are no visible screws in the query image, and the defect description refers to screws on the horizontal arm — which are not present in the query image, but the defect description is about mismatched screws, not missing screws.\nSince the query image does not show any of the described defects, and the object appears identical to the normal sample, there are no defects.\nAnswer: B.",
+      "answer": "B",
+      "correct": false,
+      "format_valid": true,
+      "chars": 1139
+    },
+    {
+      "setting": "ft-direct-direct",
+      "label": "直接答案 / 直接提示",
+      "model": "ft_direct",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "response": "Answer: A.",
+      "answer": "A",
+      "correct": true,
+      "format_valid": true,
+      "chars": 10
+    },
+    {
+      "setting": "ft-direct-reasoning",
+      "label": "直接答案 / 推理提示",
+      "model": "ft_direct",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "response": "Step 1: Compare the query image (Picture 2) to the normal sample (Picture 1) to identify any deviations.\n\nStep 2: Observe the structure of the bracket in Picture 2. It is an L-shaped metal bracket, hanging from a wire against a green background. The vertical arm and horizontal arm are straight, with no extra bends. The mounting holes are present, and the bracket appears structurally intact.\n\nStep 3: Check for the presence of defects described in the normal sample. The normal sample had:\n- Extra bending (not present in Picture 2).\n- Mismatched screws (Picture 2 shows no screws — the horizontal arm is empty, unlike the normal sample which has screws).\n\nStep 4: Determine if the query image has any defects. The bracket in Picture 2 is missing screws, which is a deviation from the normal sample. However, the question is whether there is a defect — and the absence of screws is a defect if the design specification requires them. The normal sample explicitly states “two screws on the horizontal arm,” so the absence of screws is a defect.\n\nStep 5: Conclusion: The query image has a defect — missing screws — which is not present in the normal sample.\n\nAnswer: A.",
+      "answer": "A",
+      "correct": true,
+      "format_valid": true,
+      "chars": 1169
+    },
+    {
+      "setting": "ft-cot-generic-direct",
+      "label": "通用 CoT / 直接提示",
+      "model": "ft_generic",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "response": "B",
+      "answer": "B",
+      "correct": false,
+      "format_valid": true,
+      "chars": 1
+    },
+    {
+      "setting": "ft-cot-generic-reasoning",
+      "label": "通用 CoT / 推理提示",
+      "model": "ft_generic",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "response": "Compare the query with the normal reference. No clear defect is apparent in the comparison. Answer: B.",
+      "answer": "B",
+      "correct": false,
+      "format_valid": true,
+      "chars": 102
+    },
+    {
+      "setting": "ft-cot-prior-direct",
+      "label": "缺陷先验 CoT / 直接提示",
+      "model": "ft_prior",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "response": "B",
+      "answer": "B",
+      "correct": false,
+      "format_valid": true,
+      "chars": 1
+    },
+    {
+      "setting": "ft-cot-prior-reasoning",
+      "label": "缺陷先验 CoT / 推理提示",
+      "model": "ft_prior",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "response": "Consider the possible defects in the supplied class description and compare with the normal reference. No clear defect is apparent in the comparison. Answer: B.",
+      "answer": "B",
+      "correct": false,
+      "format_valid": true,
+      "chars": 160
+    }
+  ]
+}

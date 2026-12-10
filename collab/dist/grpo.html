@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GRPO Bonus · 多模态质检大模型微调</title>
+<meta name="description" content="选题 4：多模态质检大模型微调（Qwen3-VL-4B + LlamaFactory + MPDD）组内学习包。">
+<link rel="stylesheet" href="../assets/css/manual.css">
+</head>
+<body data-page="grpo">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">MQ</span>
+      <span class="brand-text"><strong>多模态质检</strong><small>Qwen3-VL · MPDD · 学习包</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a class="nav-home" href="index.html" aria-label="首页">⌂</a><a class="nav-link" href="index.html">30 分钟速览</a><a class="nav-link" href="handbook.html">深读手册</a><a class="nav-link" href="reading.html">文献清单</a><a class="nav-link" href="reproduce.html">2 小时复现</a><a class="nav-link is-active" href="grpo.html" aria-current="page">GRPO Bonus</a><a class="nav-link" href="team.html">团队与提交</a></nav>
+    <div class="header-actions">
+      <button type="button" class="icon-button" id="theme-toggle" aria-label="切换深色模式" title="切换深色模式">◐</button>
+      <button type="button" class="icon-button" id="print-button" aria-label="打印本页" title="打印 / 存为 PDF">⎙</button>
+    </div>
+  </div>
+</header>
+<div class="page-shell">
+  <aside class="toc-panel" aria-label="本页目录">
+    <div class="toc-heading">本页目录</div>
+    <nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#grpo-bonus" id="toc-grpo-bonus">GRPO Bonus</a>
+<ul>
+<li><a href="#一张图看懂-grpo" id="toc-一张图看懂-grpo">1. 一张图看懂 GRPO</a>
+<ul>
+<li><a href="#与-ppo-dpo-的区别" id="toc-与-ppo-dpo-的区别">与 PPO / DPO 的区别</a></li>
+</ul></li>
+<li><a href="#奖励函数设计" id="toc-奖励函数设计">2. 奖励函数设计</a></li>
+<li><a href="#交互组内优势计算器" id="toc-交互组内优势计算器">3. 交互：组内优势计算器</a></li>
+<li><a href="#关键现实94-的-sft-模型信号很弱" id="toc-关键现实94-的-sft-模型信号很弱">4. 关键现实：94% 的 SFT 模型信号很弱</a>
+<ul>
+<li><a href="#应对顺序" id="toc-应对顺序">应对顺序</a></li>
+</ul></li>
+<li><a href="#可刷分路径与防护" id="toc-可刷分路径与防护">5. 可刷分路径与防护</a></li>
+<li><a href="#交互奖励权重试算" id="toc-交互奖励权重试算">6. 交互：奖励权重试算</a></li>
+<li><a href="#best-of-g-演示16-gb-可做" id="toc-best-of-g-演示16-gb-可做">7. best-of-G 演示（16 GB 可做）</a></li>
+<li><a href="#升级路径24-gb-或云-gpu" id="toc-升级路径24-gb-或云-gpu">8. 升级路径（≥24 GB 或云 GPU）</a></li>
+<li><a href="#报告里怎么写" id="toc-报告里怎么写">9. 报告里怎么写</a></li>
+</ul></li>
+</ul>
+</nav>
+  </aside>
+  <main id="main" class="content">
+<h1 id="grpo-bonus">GRPO Bonus</h1>
+<p class="lead">
+课程 Bonus 要求“设计奖励函数、对 SFT 模型做 GRPO、分析 SFT 与 GRPO 的作用”。本机 16 GB 显存跑不动真实 GRPO，所以这一页做三件事：讲清机制、把奖励设计写实、用 best-of-G 做推理时演示，并保留拿到更大显存后的升级路径。
+</p>
+<div class="callout warn">
+<p><span class="callout-title">一句话结论</span></p>
+<p><strong>best-of-G 不是 GRPO。</strong> best-of-G 是推理时对 G 条回答重排，不更新模型参数；GRPO 是策略优化。报告里必须写清“真实 GRPO 因 16 GB 显存未执行”，否则就是夸大。</p>
+</div>
+<h2 id="一张图看懂-grpo">1. 一张图看懂 GRPO</h2>
+<figure>
+<img src="../assets/img/grpo_loop.svg" alt="GRPO 的四步循环：组采样、奖励打分、组内优势、策略更新" />
+<figcaption aria-hidden="true">GRPO 的四步循环：组采样、奖励打分、组内优势、策略更新</figcaption>
+</figure>
+<p>对同一个问题 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，用当前策略采样 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 条回答 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>o</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>o</mi><mi>G</mi></msub></mrow><annotation encoding="application/x-tex">o_1,\ldots,o_G</annotation></semantics></math>，每条得到一个标量奖励 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math>。GRPO 不训练 critic，而是用<strong>组内均值</strong>当 baseline：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">mean</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>r</mi><mi>G</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">std</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>r</mi><mi>G</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>ϵ</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">A_i = \frac{r_i - \operatorname{mean}(r_1,\ldots,r_G)}{\operatorname{std}(r_1,\ldots,r_G) + \epsilon}</annotation></semantics></math></p>
+<p>然后用带 KL 约束的目标更新策略（简化版，省略 clip 与 per-token 细节）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">𝒥</mi><mtext mathvariant="normal">GRPO</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi mathvariant="double-struck">𝔼</mi><mrow><mi>q</mi><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>o</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>π</mi><msub><mi>θ</mi><mtext mathvariant="normal">old</mtext></msub></msub></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mn>1</mn><mi>G</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>i</mi></msub><mo>∣</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>π</mi><msub><mi>θ</mi><mtext mathvariant="normal">old</mtext></msub></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mi>i</mi></msub><mo>∣</mo><mi>q</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi>A</mi><mi>i</mi></msub><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><mi>β</mi><mspace width="0.167em"></mspace><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>π</mi><mi>θ</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="postfix">∥</mo><mspace width="0.167em"></mspace><msub><mi>π</mi><mtext mathvariant="normal">ref</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{J}_{\text{GRPO}}(\theta) =
+\mathbb{E}_{q,\;o_i \sim \pi_{\theta_{\text{old}}}}
+\left[
+\frac{1}{G}\sum_{i=1}^{G}
+\frac{\pi_\theta(o_i \mid q)}{\pi_{\theta_{\text{old}}}(o_i \mid q)}\, A_i
+\;-\; \beta \, D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\text{ref}}\right)
+\right]</annotation></semantics></math></p>
+<p>三个关键点：</p>
+<ol type="1">
+<li><strong>组内相对</strong>：奖励高不高不重要，比同组其他回答高多少才重要。</li>
+<li><strong>没有 critic</strong>：省掉一个与策略同规模的 value model，显存与工程复杂度都下降。</li>
+<li><strong>on-policy</strong>：采样和更新用同一个策略；KL 项防止偏离参考模型太远。</li>
+</ol>
+<h3 id="与-ppo-dpo-的区别">与 PPO / DPO 的区别</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>方法</th>
+<th>需要什么模型</th>
+<th>数据</th>
+<th>奖励从哪来</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PPO</td>
+<td>策略 + critic + 参考模型</td>
+<td>on-policy 采样</td>
+<td>奖励模型</td>
+<td>RLHF</td>
+</tr>
+<tr>
+<td>DPO</td>
+<td>策略 + 参考模型</td>
+<td>偏好对（chosen / rejected）</td>
+<td>不需要在线采样</td>
+<td>偏好对齐</td>
+</tr>
+<tr>
+<td><strong>GRPO</strong></td>
+<td>策略 + 参考模型</td>
+<td>on-policy 组采样</td>
+<td>规则或奖励模型</td>
+<td>可验证奖励（数学、代码、选择题）</td>
+</tr>
+</tbody>
+</table>
+<p>我们的任务有明确标签，天然适合规则奖励，所以 GRPO 比 PPO 更匹配；但前提是<strong>组内有方差</strong>，见第 4 节。</p>
+<h2 id="奖励函数设计">2. 奖励函数设计</h2>
+<p>对每题采样 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 个回答，按分量加权：</p>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 30%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr>
+<th>分量</th>
+<th>规则</th>
+<th style="text-align: right;">建议权重</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r_format</code></td>
+<td>回答可解析为选项字母；<code>direct</code> 要求整条回答是字母，<code>reasoning</code> 要求以 <code>Answer: X.</code> 结尾</td>
+<td style="text-align: right;">+0.2</td>
+<td>保证可解析</td>
+</tr>
+<tr>
+<td><code>r_correct</code></td>
+<td>字母等于标签</td>
+<td style="text-align: right;">对 +1.0 / 错 −1.0</td>
+<td>主信号</td>
+</tr>
+<tr>
+<td><code>r_reason</code></td>
+<td>CoT 提到的缺陷类型 / 区域与标签、mask 一致</td>
+<td style="text-align: right;">一致 +0.2 / 矛盾 −0.3</td>
+<td>鼓励有依据</td>
+</tr>
+<tr>
+<td><code>r_length</code></td>
+<td>超过 128 token 后每 token 扣分</td>
+<td style="text-align: right;">−0.001 / token</td>
+<td>抑制啰嗦</td>
+</tr>
+<tr>
+<td><code>r_ref</code></td>
+<td>与参考正常图比较的关键词 / 结构</td>
+<td style="text-align: right;">可选 +0.1</td>
+<td>鼓励看图，而非语言先验</td>
+</tr>
+</tbody>
+</table>
+<p><strong>按输出格式启用</strong>：<code>direct</code> 回答只看格式 / 正确 / 长度；<code>cot_*</code> 回答才启用 <code>r_reason</code>。否则直接答案会被“没有推理”无端扣分。</p>
+<p><strong>KL 系数</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> 从 0.01–0.04 起调；没有参考模型时可设 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta=0</annotation></semantics></math>，但报告里要说明这是简化，不是标准 GRPO。</p>
+<p>这张表的一页纸版本、反例检查清单与实现见 <a href="tutorial_04.html">GRPO 奖励设计工作纸</a>。</p>
+<h2 id="交互组内优势计算器">3. 交互：组内优势计算器</h2>
+<div id="grpo-tool" class="tool">
+<div class="tool-head">
+<h3>
+输入 G 个奖励，看均值和优势
+</h3>
+<span class="tool-note">总体标准差 · eps=1e-6</span>
+</div>
+<div class="tool-body">
+<div class="controls">
+<div class="control" style="flex:1 1 320px">
+<label for="grpo-rewards">组内奖励（逗号分隔）</label><input type="text" id="grpo-rewards" value="1, 1, 0, 1, 0, 1, 0, 0" style="font:14px var(--mono); padding:7px 9px; border:1px solid var(--line-strong); border-radius:7px; background:var(--surface); color:var(--text)">
+</div>
+<div class="control">
+<label>预设</label>
+<div class="chip-row">
+<button type="button" class="chip" data-preset="1, 1, 1, 1, 1, 1, 1, 1">
+全对
+</button>
+<button type="button" class="chip" data-preset="1, 1, 0, 1, 0, 1, 0, 0">
+混合
+</button>
+<button type="button" class="chip" data-preset="0, 0, 0, 0, 0, 0, 0, 0">
+全错
+</button>
+</div>
+</div>
+</div>
+<p class="status-line bad" id="grpo-error">
+</p>
+<div id="grpo-output">
+
+</div>
+</div>
+</div>
+<p>试试“全对”：标准差为 0，所有优势为 0，这一组不产生梯度。再试“混合”：正确回答得到正优势，错误回答得到负优势。</p>
+<h2 id="关键现实94-的-sft-模型信号很弱">4. 关键现实：94% 的 SFT 模型信号很弱</h2>
+<p>假设某题单样本正确率约 94%，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">G=8</annotation></semantics></math>：</p>
+<ul>
+<li>8 条全对的概率：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.94</mn><mn>8</mn></msup><mo>≈</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">0.94^8 \approx 0.61</annotation></semantics></math>。这些组如果奖励只看正确率，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">std</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{std}(r)=0</annotation></semantics></math>，优势全为 0，<strong>不产生梯度</strong>。</li>
+<li>剩下约 39% 的组并非“全错”，而是多数为 7 对 1 错（概率约 0.31）；有方差，但奖励差异小，更新信号弱。</li>
+<li>真正全错的组概率极低（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.06</mn><mn>8</mn></msup><mo>≈</mo><mn>1.7</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">0.06^8 \approx 1.7\times10^{-10}</annotation></semantics></math>）。</li>
+</ul>
+<p>所以更准确的说法不是“94% 的模型完全没有信号”，而是：<strong>大部分组被全对组吃掉，剩余组的奖励差异很小，训练效率低、曲线可能几乎不动。</strong> 如果奖励里还含长度 / 推理项，全对组也可能有方差——但优化的是长度和措辞，不是判别能力。</p>
+<h3 id="应对顺序">应对顺序</h3>
+<ol type="1">
+<li><strong>换难题</strong>：从 <code>bracket_brown</code>、<code>bracket_black</code> 的异常子类型，或基座答错的题里抽 20–30 题。不要用模型已经全对的题。</li>
+<li><strong>换弱模型</strong>：对基座（71.78%）做 GRPO，信号比 94% 的 SFT 模型多；把 SFT 模型当“已经很强”的对照。基座 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">G=8</annotation></semantics></math> 全对概率约 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0.7178</mn><mn>8</mn></msup><mo>≈</mo><mn>0.07</mn></mrow><annotation encoding="application/x-tex">0.7178^8 \approx 0.07</annotation></semantics></math>，方差组占多数。</li>
+<li><strong>动态采样</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>4</mn><mtext mathvariant="normal">–</mtext><mn>8</mn></mrow><annotation encoding="application/x-tex">G=4\text{–}8</annotation></semantics></math>，过滤全对 / 全错组，直到凑够有方差的 batch（DAPO 做法）。</li>
+<li><strong>换指标</strong>：除准确率外，报告格式合格率、平均 reward、组内方差、有效组比例。这些能解释“为什么没提升”。</li>
+<li><strong>诚实结论</strong>：如果在 94% 模型上不涨，不一定实现失败，可能是任务接近 ceiling；这本身是可写进报告的发现。</li>
+</ol>
+<h2 id="可刷分路径与防护">5. 可刷分路径与防护</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>路径</th>
+<th>怎么刷</th>
+<th>防护</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>格式刷分</td>
+<td>只输出 <code>Answer: A.</code>，拿 <code>r_format</code></td>
+<td><code>r_correct</code> 主导权重；格式分只占 0.2</td>
+</tr>
+<tr>
+<td>语言先验</td>
+<td>不看图，按类别 / 选项频率猜</td>
+<td>平衡类别；反事实题（同图换问法）；留出集评估</td>
+</tr>
+<tr>
+<td>全对 / 全错组</td>
+<td>零方差 → 无梯度</td>
+<td>动态采样或过滤</td>
+</tr>
+<tr>
+<td>长度偏差</td>
+<td>除以 <code>std</code>、按长度归一化会推长错误答案（Dr. GRPO）</td>
+<td>token-level loss；长度惩罚；对比消融</td>
+</tr>
+<tr>
+<td>推理关键词刷分</td>
+<td>无论对错都写 “defect”，骗 <code>r_reason</code></td>
+<td>区域 / 类型与 mask 对齐；人工抽查 50 条</td>
+</tr>
+<tr>
+<td>奖励噪声</td>
+<td>选项解析、同义表述误判</td>
+<td>固定解析规则；记录误判率；抽查</td>
+</tr>
+</tbody>
+</table>
+<div class="callout note">
+<p><span class="callout-title">一个反例</span></p>
+<p>留出图 <code>bracket_brown/test/bend_and_parts_mismatch/013.png</code> 的标签是“有缺陷”。直接答案变体用推理提示时写了“螺丝缺失是缺陷”，最后答 A（对）；而两个 CoT 变体写“No clear defect”，答 B（错）。如果 <code>r_reason</code> 只做关键词匹配，“No clear defect” 会被判为矛盾，“missing screws” 会被判为一致——方向大致对，但仍可能被“无论对错都堆关键词”刷分。这就是为什么奖励函数要配人工抽查。</p>
+</div>
+<h2 id="交互奖励权重试算">6. 交互：奖励权重试算</h2>
+<p>下面的 8 条回答来自同一道题的 8 个评估设置（4 模型 × 2 提示），<strong>不是同一策略的 G 次采样</strong>。拖动权重，看奖励如何改变排序与 best-of-8 选择。</p>
+<div id="reward-tool" class="tool">
+<div class="tool-head">
+<h3>
+奖励权重 → 8 条样例排序
+</h3>
+<span class="tool-note">教学演示，不是 GRPO 结果</span>
+</div>
+<div class="tool-body">
+<p class="small">
+<strong>题目</strong>：<code>bracket_brown/test/bend_and_parts_mismatch/013.png</code>　This is a image of bracket_brown. Is there any defect in the object?　A. Yes.　B. No.　<strong>标签：A（有缺陷）</strong>
+</p>
+<div class="slider-grid">
+<div class="slider">
+<div class="slider-top">
+<strong>格式权重</strong><span id="w-format-value">0.200</span>
+</div>
+<input type="range" id="w-format" min="0" max="1" step="0.05" value="0.2">
+</div>
+<div class="slider">
+<div class="slider-top">
+<strong>正确权重（±）</strong><span id="w-correct-value">1.000</span>
+</div>
+<input type="range" id="w-correct" min="0" max="2" step="0.1" value="1">
+</div>
+<div class="slider">
+<div class="slider-top">
+<strong>推理权重</strong><span id="w-reason-value">0.200</span>
+</div>
+<input type="range" id="w-reason" min="-0.5" max="0.5" step="0.05" value="0.2">
+</div>
+<div class="slider">
+<div class="slider-top">
+<strong>长度惩罚（/token）</strong><span id="w-length-value">-0.001</span>
+</div>
+<input type="range" id="w-length" min="-0.004" max="0" step="0.0005" value="-0.001">
+</div>
+</div>
+<div class="readout">
+<div class="cell" style="grid-column:1/-1">
+<span class="k">best-of-8</span><span id="reward-summary" class="v" style="font-size:1rem">—</span>
+</div>
+</div>
+<p class="status-line" id="reward-agreement">
+—
+</p>
+<p class="small muted" id="reward-oracle">
+—
+</p>
+<div id="reward-list" class="answer-list">
+
+</div>
+</div>
+</div>
+<p>把“正确权重”拖到 0，再看排序：格式分和长度分会决定胜者，可能选到错误回答。这就是“奖励设计会改变选择”的最小演示。</p>
+<h2 id="best-of-g-演示16-gb-可做">7. best-of-G 演示（16 GB 可做）</h2>
+<p>这不是 GRPO，但能在本机完成，且能回答“奖励函数是否在正确的方向上”。</p>
+<p><strong>协议</strong></p>
+<ol type="1">
+<li>从 291 题留出集取 20–30 题，覆盖六类，正常 / 异常均衡。</li>
+<li>用已合并的 SFT 模型，每题<strong>逐条生成</strong>（batch=1）<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">G=4</annotation></semantics></math>，<code>max_new_tokens=32</code>（direct 提示）；记录 G 条回答。16 GB 最稳。</li>
+<li>用第 2 节的奖励函数打分，取 <code>argmax</code>。</li>
+<li>报告：单样本准确率（G=1）、best-of-G 准确率、oracle pass@G（G 条里至少一条正确）、奖励与正确率的相关性、格式合格率。</li>
+</ol>
+<p><strong>关键指标</strong>：oracle pass@G 是上限，不是模型能力；如果 best-of-G 不高于 G=1，说明奖励函数没有选出更好的答案，而不是“模型没潜力”。</p>
+<p><strong>脚本</strong>：<a href="../tutorial/reward.py"><code>tutorial/reward.py</code></a> 是纯函数奖励实现，<a href="../tutorial/best_of_g.py"><code>tutorial/best_of_g.py</code></a> 用 transformers 加载合并模型逐题采样并汇总。两者都需要 GPU 才能跑完整流程；奖励函数本身可在 CPU 上用样例回答测试。完整工作纸（分量表、反例检查、一页纸模板）见 <a href="tutorial_04.html">GRPO 奖励设计</a>。</p>
+<h2 id="升级路径24-gb-或云-gpu">8. 升级路径（≥24 GB 或云 GPU）</h2>
+<div class="callout danger">
+<p><span class="callout-title">先做冒烟，再谈训练</span></p>
+<ol type="1">
+<li>用 <strong>TRL 0.24 <code>GRPOTrainer</code> + LoRA</strong>（不是课程版 LlamaFactory，它不带 GRPO），Qwen3-VL-4B，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>2</mn><mtext mathvariant="normal">–</mtext><mn>4</mn></mrow><annotation encoding="application/x-tex">G=2\text{–}4</annotation></semantics></math>，20–50 题，1 epoch，先 1 步冒烟。</li>
+<li><strong>先核对 TRL 0.24 对多模态输入的 GRPO 支持</strong>；不支持就升级 TRL，或用文本-only 代理。</li>
+<li>决策门：冒烟峰值 &lt; 可用显存的 90% 才继续；否则回退 best-of-G。</li>
+<li>备选：文本-only 小模型（Qwen3-0.6B / 1.7B）做“缺陷描述 → 选项”的 GRPO 机制演示，成本低，能画出真实 reward 曲线。</li>
+<li>记录：config、seed、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>、reward 版本、显存峰值、训练曲线、样例输出。</li>
+</ol>
+</div>
+<h2 id="报告里怎么写">9. 报告里怎么写</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>问题</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有没有做 GRPO？</td>
+<td>明确写“未执行真实 GRPO；做了奖励设计、组内优势计算与 best-of-G 推理时重排”</td>
+</tr>
+<tr>
+<td>为什么没做？</td>
+<td>16 GB 显存 + 课程版框架不带 GRPO；给出冒烟门槛与升级路径</td>
+</tr>
+<tr>
+<td>best-of-G 的结果怎么解释？</td>
+<td>只是推理时重排，不更新策略；oracle pass@G 是上限</td>
+</tr>
+<tr>
+<td>奖励设计有什么风险？</td>
+<td>格式刷分、语言先验、零方差、长度偏差、关键词刷分；逐条给防护</td>
+</tr>
+<tr>
+<td>SFT 与 GRPO 各起什么作用？</td>
+<td>SFT 学格式与判别；GRPO 在可验证奖励下做策略优化；两者不是替代关系</td>
+</tr>
+</tbody>
+</table>
+<p class="small muted">
+延伸阅读：<a href="reading.html">文献清单第 2 层</a>（DeepSeekMath §4、R1 §2–3、DAPO §3、Dr. GRPO §2–3）。
+</p>
+
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><strong>选题 4 · 多模态质检大模型微调</strong>　内部学习包　·　静态离线页面，不依赖 CDN。</p>
+    <p class="muted">所有数字来自 <code>deliverables/results/</code>、<code>deliverables/figures/</code> 与实验报告；未实测的内容在页内单独标注。构建脚本：<code>collab/build.py</code>。</p>
+  </div>
+</footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/interactive.js"></script>
+</body>
+</html>

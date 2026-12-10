@@ -1,0 +1,600 @@
+{
+  "classes": [
+    "bracket_black",
+    "bracket_brown",
+    "bracket_white",
+    "connector",
+    "metal_plate",
+    "tubes"
+  ],
+  "class_counts": {
+    "bracket_black": {
+      "normal_n": 32,
+      "abnormal_n": 19
+    },
+    "bracket_brown": {
+      "normal_n": 26,
+      "abnormal_n": 21
+    },
+    "bracket_white": {
+      "normal_n": 30,
+      "abnormal_n": 12
+    },
+    "connector": {
+      "normal_n": 30,
+      "abnormal_n": 6
+    },
+    "metal_plate": {
+      "normal_n": 26,
+      "abnormal_n": 29
+    },
+    "tubes": {
+      "normal_n": 32,
+      "abnormal_n": 28
+    }
+  },
+  "models": [
+    {
+      "key": "base",
+      "label": "基座",
+      "sub": "Qwen3-VL-4B-Instruct"
+    },
+    {
+      "key": "ft_direct",
+      "label": "微调 · 直接答案",
+      "sub": "direct"
+    },
+    {
+      "key": "ft_generic",
+      "label": "微调 · 通用 CoT",
+      "sub": "cot_generic"
+    },
+    {
+      "key": "ft_prior",
+      "label": "微调 · 缺陷先验 CoT",
+      "sub": "cot_prior"
+    }
+  ],
+  "settings": [
+    {
+      "key": "base-direct-262k",
+      "label": "基座 / 直接提示",
+      "model": "base",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "average": 71.7766,
+      "strict_average": 63.8109,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 50.0,
+          "abnormal_accuracy": 94.73684210526315,
+          "anomaly": 72.36842105263158,
+          "strict": 72.36842105263158
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 57.692307692307686,
+          "abnormal_accuracy": 52.38095238095239,
+          "anomaly": 55.03663003663004,
+          "strict": 47.34432234432235
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 76.66666666666667,
+          "abnormal_accuracy": 58.333333333333336,
+          "anomaly": 67.5,
+          "strict": 60.83333333333333
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 16.666666666666664,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 58.33333333333333,
+          "strict": 55.0
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 61.53846153846154,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 80.76923076923077,
+          "strict": 61.604774535809014
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 96.875,
+          "abnormal_accuracy": 96.42857142857143,
+          "anomaly": 96.65178571428572,
+          "strict": 85.71428571428572
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "base-reasoning",
+      "label": "基座 / 推理提示",
+      "model": "base",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "average": 60.7259,
+      "strict_average": 60.7259,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 87.5,
+          "abnormal_accuracy": 5.263157894736842,
+          "anomaly": 46.38157894736842,
+          "strict": 46.38157894736842
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 84.61538461538461,
+          "abnormal_accuracy": 4.761904761904762,
+          "anomaly": 44.688644688644686,
+          "strict": 44.688644688644686
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 76.66666666666667,
+          "abnormal_accuracy": 25.0,
+          "anomaly": 50.833333333333336,
+          "strict": 50.833333333333336
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 33.33333333333333,
+          "abnormal_accuracy": 66.66666666666666,
+          "anomaly": 49.99999999999999,
+          "strict": 49.99999999999999
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 76.92307692307693,
+          "abnormal_accuracy": 96.55172413793103,
+          "anomaly": 86.73740053050398,
+          "strict": 86.73740053050398
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 71.42857142857143,
+          "anomaly": 85.71428571428572,
+          "strict": 85.71428571428572
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "ft-direct-direct",
+      "label": "直接答案 / 直接提示",
+      "model": "ft_direct",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "average": 93.9767,
+      "strict_average": 93.9767,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 78.94736842105263,
+          "anomaly": 89.47368421052632,
+          "strict": 89.47368421052632
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 96.15384615384616,
+          "abnormal_accuracy": 76.19047619047619,
+          "anomaly": 86.17216117216117,
+          "strict": 86.17216117216117
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 83.33333333333334,
+          "anomaly": 91.66666666666667,
+          "strict": 91.66666666666667
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 96.66666666666667,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 98.33333333333334,
+          "strict": 98.33333333333334
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 100.0,
+          "strict": 100.0
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 96.42857142857143,
+          "anomaly": 98.21428571428572,
+          "strict": 98.21428571428572
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "ft-direct-reasoning",
+      "label": "直接答案 / 推理提示",
+      "model": "ft_direct",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "average": 74.8677,
+      "strict_average": 74.4709,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 93.75,
+          "abnormal_accuracy": 63.1578947368421,
+          "anomaly": 78.45394736842105,
+          "strict": 78.45394736842105
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 76.92307692307693,
+          "abnormal_accuracy": 19.047619047619047,
+          "anomaly": 47.98534798534799,
+          "strict": 45.604395604395606
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 90.0,
+          "abnormal_accuracy": 41.66666666666667,
+          "anomaly": 65.83333333333334,
+          "strict": 65.83333333333334
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 86.66666666666667,
+          "abnormal_accuracy": 66.66666666666666,
+          "anomaly": 76.66666666666666,
+          "strict": 76.66666666666666
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 92.3076923076923,
+          "abnormal_accuracy": 89.65517241379311,
+          "anomaly": 90.9814323607427,
+          "strict": 90.9814323607427
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 78.57142857142857,
+          "anomaly": 89.28571428571428,
+          "strict": 89.28571428571428
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "ft-cot-generic-direct",
+      "label": "通用 CoT / 直接提示",
+      "model": "ft_generic",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "average": 80.2673,
+      "strict_average": 80.2673,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 73.68421052631578,
+          "anomaly": 86.84210526315789,
+          "strict": 86.84210526315789
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 0.0,
+          "anomaly": 50.0,
+          "strict": 50.0
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 50.0,
+          "anomaly": 75.0,
+          "strict": 75.0
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 96.66666666666667,
+          "abnormal_accuracy": 50.0,
+          "anomaly": 73.33333333333334,
+          "strict": 73.33333333333334
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 100.0,
+          "strict": 100.0
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 92.85714285714286,
+          "anomaly": 96.42857142857143,
+          "strict": 96.42857142857143
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "ft-cot-generic-reasoning",
+      "label": "通用 CoT / 推理提示",
+      "model": "ft_generic",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "average": 87.7379,
+      "strict_average": 87.7379,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 96.875,
+          "abnormal_accuracy": 78.94736842105263,
+          "anomaly": 87.91118421052632,
+          "strict": 87.91118421052632
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 88.46153846153845,
+          "abnormal_accuracy": 23.809523809523807,
+          "anomaly": 56.13553113553113,
+          "strict": 56.13553113553113
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 96.66666666666667,
+          "abnormal_accuracy": 75.0,
+          "anomaly": 85.83333333333334,
+          "strict": 85.83333333333334
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 96.66666666666667,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 98.33333333333334,
+          "strict": 98.33333333333334
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 100.0,
+          "strict": 100.0
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 96.42857142857143,
+          "anomaly": 98.21428571428572,
+          "strict": 98.21428571428572
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "ft-cot-prior-direct",
+      "label": "缺陷先验 CoT / 直接提示",
+      "model": "ft_prior",
+      "prompt": "direct",
+      "max_pixels": 262144,
+      "average": 78.4618,
+      "strict_average": 67.3199,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 73.68421052631578,
+          "anomaly": 86.84210526315789,
+          "strict": 84.21052631578948
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 0.0,
+          "anomaly": 50.0,
+          "strict": 46.15384615384615
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 58.333333333333336,
+          "anomaly": 79.16666666666667,
+          "strict": 58.33333333333333
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 16.666666666666664,
+          "anomaly": 58.33333333333333,
+          "strict": 55.0
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 100.0,
+          "strict": 63.79310344827586
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 92.85714285714286,
+          "anomaly": 96.42857142857143,
+          "strict": 96.42857142857143
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "ft-cot-prior-reasoning",
+      "label": "缺陷先验 CoT / 推理提示",
+      "model": "ft_prior",
+      "prompt": "reasoning",
+      "max_pixels": 262144,
+      "average": 88.8866,
+      "strict_average": 88.8866,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 96.875,
+          "abnormal_accuracy": 73.68421052631578,
+          "anomaly": 85.27960526315789,
+          "strict": 85.27960526315789
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 88.46153846153845,
+          "abnormal_accuracy": 38.095238095238095,
+          "anomaly": 63.27838827838828,
+          "strict": 63.27838827838828
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 96.66666666666667,
+          "abnormal_accuracy": 83.33333333333334,
+          "anomaly": 90.0,
+          "strict": 90.0
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 96.66666666666667,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 98.33333333333334,
+          "strict": 98.33333333333334
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 100.0,
+          "strict": 100.0
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 100.0,
+          "abnormal_accuracy": 92.85714285714286,
+          "anomaly": 96.42857142857143,
+          "strict": 96.42857142857143
+        }
+      },
+      "main": true
+    },
+    {
+      "key": "base-direct",
+      "label": "基座 / 直接提示（1003520 像素留档）",
+      "model": "base",
+      "prompt": "direct",
+      "max_pixels": 1003520,
+      "average": 71.4578,
+      "strict_average": 66.7918,
+      "classes": {
+        "bracket_black": {
+          "normal_n": 32,
+          "abnormal_n": 19,
+          "normal_accuracy": 68.75,
+          "abnormal_accuracy": 89.47368421052632,
+          "anomaly": 79.11184210526315,
+          "strict": 79.11184210526315
+        },
+        "bracket_brown": {
+          "normal_n": 26,
+          "abnormal_n": 21,
+          "normal_accuracy": 42.30769230769231,
+          "abnormal_accuracy": 42.857142857142854,
+          "anomaly": 42.58241758241758,
+          "strict": 42.58241758241758
+        },
+        "bracket_white": {
+          "normal_n": 30,
+          "abnormal_n": 12,
+          "normal_accuracy": 80.0,
+          "abnormal_accuracy": 58.333333333333336,
+          "anomaly": 69.16666666666667,
+          "strict": 69.16666666666667
+        },
+        "connector": {
+          "normal_n": 30,
+          "abnormal_n": 6,
+          "normal_accuracy": 23.333333333333332,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 61.666666666666664,
+          "strict": 51.666666666666664
+        },
+        "metal_plate": {
+          "normal_n": 26,
+          "abnormal_n": 29,
+          "normal_accuracy": 65.38461538461539,
+          "abnormal_accuracy": 100.0,
+          "anomaly": 82.6923076923077,
+          "strict": 74.07161803713528
+        },
+        "tubes": {
+          "normal_n": 32,
+          "abnormal_n": 28,
+          "normal_accuracy": 90.625,
+          "abnormal_accuracy": 96.42857142857143,
+          "anomaly": 93.52678571428572,
+          "strict": 84.15178571428572
+        }
+      },
+      "main": false
+    }
+  ]
+}

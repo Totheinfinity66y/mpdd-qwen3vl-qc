@@ -1,0 +1,14 @@
+# Raw data, weights, and generated artifacts are not tracked.
+data/raw/
+models/
+runs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+collab/bundle.zip

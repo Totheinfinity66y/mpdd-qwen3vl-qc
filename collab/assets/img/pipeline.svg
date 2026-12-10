@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" role="img" aria-labelledby="title desc">
+  <title id="title">从 MPDD 图像与 mask 到 VQA、LoRA 微调和留出集评估</title>
+  <desc id="desc">四个阶段：原始图像与缺陷 mask；构造成双图加问题的 VQA 样本；用 Qwen3-VL-4B 做 LoRA SFT；在 291 张留出图上评估六类宏平均。</desc>
+  <rect x="0" y="0" width="980" height="320" rx="18" fill="#f8fafb"/>
+  <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+    <!-- stage 1 -->
+    <g>
+      <rect x="26" y="64" width="196" height="192" rx="14" fill="#ffffff" stroke="#c5d2dc"/>
+      <rect x="44" y="84" width="72" height="72" rx="8" fill="#dbe9e8" stroke="#0b6e6e" stroke-width="1.5"/>
+      <path d="M56 138l16-20 12 14 10-8 14 20z" fill="#0b6e6e" opacity=".55"/>
+      <circle cx="96" cy="104" r="7" fill="#0b6e6e" opacity=".4"/>
+      <rect x="126" y="84" width="72" height="72" rx="8" fill="#fdf1dc" stroke="#b26a00" stroke-width="1.5"/>
+      <path d="M140 92c14 8 20 26 8 38s-30 10-30-4 12-22 30-42z" fill="#b26a00" opacity=".45"/>
+      <text x="44" y="180" font-size="15" font-weight="700" fill="#1c2733">原始图像 + mask</text>
+      <text x="44" y="202" font-size="12.5" fill="#4a5a6a">6 类金属件，1024 × 1024</text>
+      <text x="44" y="222" font-size="12.5" fill="#4a5a6a">888 训练正常 / 176 测试正常</text>
+      <text x="44" y="242" font-size="12.5" fill="#4a5a6a">282 异常 + 282 mask</text>
+    </g>
+    <path d="M230 160h34" stroke="#0b6e6e" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <!-- stage 2 -->
+    <g>
+      <rect x="272" y="64" width="214" height="192" rx="14" fill="#ffffff" stroke="#c5d2dc"/>
+      <text x="290" y="94" font-size="15" font-weight="700" fill="#1c2733">构造成 VQA</text>
+      <rect x="290" y="108" width="178" height="20" rx="4" fill="#e2f2f1"/>
+      <text x="298" y="122" font-size="11.5" fill="#0b6e6e">图1：正常参考图（模板）</text>
+      <rect x="290" y="132" width="178" height="20" rx="4" fill="#e2f2f1"/>
+      <text x="298" y="146" font-size="11.5" fill="#0b6e6e">图2：待检查图</text>
+      <rect x="290" y="156" width="178" height="40" rx="4" fill="#f2f5f7" stroke="#dde5eb"/>
+      <text x="298" y="172" font-size="11.5" fill="#4a5a6a">Q: Is there any defect?</text>
+      <text x="298" y="187" font-size="11.5" fill="#4a5a6a">A. Yes.　B. No.</text>
+      <text x="290" y="218" font-size="12.5" fill="#4a5a6a">三种答案格式：</text>
+      <text x="290" y="236" font-size="12" fill="#0b6e6e">direct · generic CoT · prior CoT</text>
+    </g>
+    <path d="M494 160h34" stroke="#0b6e6e" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <!-- stage 3 -->
+    <g>
+      <rect x="536" y="64" width="196" height="192" rx="14" fill="#ffffff" stroke="#c5d2dc"/>
+      <text x="554" y="94" font-size="15" font-weight="700" fill="#1c2733">LoRA SFT</text>
+      <text x="554" y="116" font-size="12.5" fill="#4a5a6a">Qwen3-VL-4B-Instruct</text>
+      <text x="554" y="136" font-size="12.5" fill="#4a5a6a">+ LlamaFactory</text>
+      <rect x="554" y="152" width="160" height="20" rx="4" fill="#e2f2f1"/>
+      <text x="562" y="166" font-size="11.5" fill="#0b6e6e">可训练 33,030,144（0.74%）</text>
+      <text x="554" y="192" font-size="12.5" fill="#4a5a6a">r=16 · alpha=32 · all</text>
+      <text x="554" y="212" font-size="12.5" fill="#4a5a6a">bf16 · 522 步 · 262144 px</text>
+      <text x="554" y="232" font-size="12.5" fill="#4a5a6a">视觉塔与投影层冻结</text>
+    </g>
+    <path d="M740 160h34" stroke="#0b6e6e" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <!-- stage 4 -->
+    <g>
+      <rect x="782" y="64" width="172" height="192" rx="14" fill="#ffffff" stroke="#c5d2dc"/>
+      <text x="800" y="94" font-size="15" font-weight="700" fill="#1c2733">留出集评估</text>
+      <text x="800" y="118" font-size="12.5" fill="#4a5a6a">291 张（176 正常 + 115 异常）</text>
+      <text x="800" y="142" font-size="12.5" fill="#4a5a6a">六类均衡准确率宏平均</text>
+      <rect x="800" y="158" width="136" height="44" rx="6" fill="#e2f2f1"/>
+      <text x="812" y="176" font-size="11.5" fill="#0b6e6e">基座 71.78%</text>
+      <text x="812" y="194" font-size="11.5" fill="#0b6e6e">最高 93.98%</text>
+      <text x="800" y="226" font-size="12" fill="#4a5a6a">同像素、同提示、同口径</text>
+    </g>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0l10 5-10 5z" fill="#0b6e6e"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

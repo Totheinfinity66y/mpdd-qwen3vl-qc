@@ -1,0 +1,32 @@
+{
+  "arguments": {
+    "model_path": "work/runs/experiment18/merged/direct",
+    "data_path": "work/data/source/mpdd",
+    "json_path": "work/data/prepared_v3/mpdd_test_holdout.json",
+    "output_dir": "deliverables/results/ft-direct-direct",
+    "prompt_style": "direct",
+    "max_pixels": 262144,
+    "max_new_tokens": 128,
+    "few_shot": 1,
+    "similar_template": true,
+    "smoke": false,
+    "seed": 1234
+  },
+  "model_path": "work/runs/experiment18/merged/direct",
+  "data_path": "work/data/source/mpdd",
+  "json_path": "data/prepared_v3/mpdd_test_holdout.json",
+  "json_sha256": "ad0dd332bd0ceb8477d3b1bc36616530a87b3c91590d6dc77433ef3b710e4f83",
+  "course_script_sha256": "9c34bf79206b1ae4b506682d43f8a83a2eaa1bfd216f182c1b7a16baa0d766ea",
+  "evaluator_sha256": "6d66ad8c4135af9454cc872aeb3f0865b7c5fdfddd0d939c48476e05044a1db1",
+  "torch_version": "2.11.0+cu126",
+  "transformers_version": "5.2.0",
+  "image_count": 291,
+  "question_count": 291,
+  "training_overlap_count": 0,
+  "status": "complete",
+  "generation": {
+    "do_sample": false
+  },
+  "invalid_format_count": 0,
+  "unparsed_count": 0
+}

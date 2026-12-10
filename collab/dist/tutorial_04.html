@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GRPO 奖励设计工作纸 · 多模态质检大模型微调</title>
+<meta name="description" content="选题 4：多模态质检大模型微调（Qwen3-VL-4B + LlamaFactory + MPDD）组内学习包。">
+<link rel="stylesheet" href="../assets/css/manual.css">
+</head>
+<body data-page="tutorial_04">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">MQ</span>
+      <span class="brand-text"><strong>多模态质检</strong><small>Qwen3-VL · MPDD · 学习包</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a class="nav-home" href="index.html" aria-label="首页">⌂</a><a class="nav-link" href="grpo.html">← GRPO Bonus</a></nav>
+    <div class="header-actions">
+      <button type="button" class="icon-button" id="theme-toggle" aria-label="切换深色模式" title="切换深色模式">◐</button>
+      <button type="button" class="icon-button" id="print-button" aria-label="打印本页" title="打印 / 存为 PDF">⎙</button>
+    </div>
+  </div>
+</header>
+<div class="page-shell">
+  <aside class="toc-panel" aria-label="本页目录">
+    <div class="toc-heading">本页目录</div>
+    <nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#grpo-奖励设计工作纸" id="toc-grpo-奖励设计工作纸">4 · GRPO 奖励设计工作纸</a>
+<ul>
+<li><a href="#任务与标签" id="toc-任务与标签">1. 任务与标签</a></li>
+<li><a href="#奖励分量填写后用于实现" id="toc-奖励分量填写后用于实现">2. 奖励分量（填写后用于实现）</a></li>
+<li><a href="#组内优势" id="toc-组内优势">3. 组内优势</a></li>
+<li><a href="#best-of-g-实验步骤" id="toc-best-of-g-实验步骤">4. best-of-G 实验步骤</a>
+<ul>
+<li><a href="#准备" id="toc-准备">4.1 准备</a></li>
+<li><a href="#运行" id="toc-运行">4.2 运行</a></li>
+<li><a href="#记录" id="toc-记录">4.3 记录</a></li>
+</ul></li>
+<li><a href="#反例检查" id="toc-反例检查">5. 反例检查</a></li>
+<li><a href="#一页纸交付模板" id="toc-一页纸交付模板">6. 一页纸交付模板</a></li>
+<li><a href="#升级为真实-grpo-的门槛" id="toc-升级为真实-grpo-的门槛">7. 升级为真实 GRPO 的门槛</a></li>
+</ul></li>
+</ul>
+</nav>
+  </aside>
+  <main id="main" class="content">
+<h1 id="grpo-奖励设计工作纸">4 · GRPO 奖励设计工作纸</h1>
+<p class="lead">
+这一页是一份可以直接打印/填写的工作纸：先写清奖励函数，再用 best-of-G 验证它是否在正确方向上。它不是 GRPO 训练教程；真实 GRPO 需要 ≥24 GB 显存或云 GPU。
+</p>
+<div class="callout warn">
+<p><span class="callout-title">先写结论，再写代码</span></p>
+<p>在动手写 reward 之前，先用一句话回答：<strong>这个奖励函数最容易被什么方式刷分？</strong> 写不出来，说明还没想清楚。</p>
+</div>
+<h2 id="任务与标签">1. 任务与标签</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>项</th>
+<th>填什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务</td>
+<td>工业金属件缺陷 VQA：图像 + 问题 → 选项字母</td>
+</tr>
+<tr>
+<td>类别</td>
+<td>bracket_black / bracket_brown / bracket_white / connector / metal_plate / tubes</td>
+</tr>
+<tr>
+<td>选项</td>
+<td><code>A. Yes.</code> / <code>B. No.</code>（本项目二选一）</td>
+</tr>
+<tr>
+<td>标签来源</td>
+<td>MPDD 目录结构 + 缺陷子类型</td>
+</tr>
+<tr>
+<td>训练/评估格式</td>
+<td><code>direct</code> 只输出字母；<code>reasoning</code> 以 <code>Answer: X.</code> 结尾</td>
+</tr>
+<tr>
+<td>已知短板</td>
+<td>bracket_brown 异常召回、connector 留出异常只有 6 张</td>
+</tr>
+</tbody>
+</table>
+<h2 id="奖励分量填写后用于实现">2. 奖励分量（填写后用于实现）</h2>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 25%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>分量</th>
+<th>规则（写具体）</th>
+<th style="text-align: right;">权重</th>
+<th>启用条件</th>
+<th>可能的刷分方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r_format</code></td>
+<td>回答可解析为该题选项</td>
+<td style="text-align: right;">0.2</td>
+<td>所有</td>
+<td>只输出字母</td>
+</tr>
+<tr>
+<td><code>r_correct</code></td>
+<td>字母 == 标签</td>
+<td style="text-align: right;">±1.0</td>
+<td>所有</td>
+<td>猜多数类</td>
+</tr>
+<tr>
+<td><code>r_reason</code></td>
+<td>提到缺陷类型 / 区域且与标签一致</td>
+<td style="text-align: right;">+0.2 / −0.3</td>
+<td>仅 CoT</td>
+<td>堆关键词</td>
+</tr>
+<tr>
+<td><code>r_length</code></td>
+<td>超过 128 token 每 token −0.001</td>
+<td style="text-align: right;">−0.001</td>
+<td>所有</td>
+<td>越短越好，可能牺牲推理</td>
+</tr>
+<tr>
+<td><code>r_ref</code>（可选）</td>
+<td>与参考图比较的关键词 / 结构</td>
+<td style="text-align: right;">+0.1</td>
+<td>仅 CoT</td>
+<td>复述模板</td>
+</tr>
+</tbody>
+</table>
+<p>实现见 <a href="../tutorial/reward.py"><code>reward.py</code></a>：<code>score()</code> 返回 <code>format / correct / reason / length</code> 四个分量与总分。它是<strong>教学版启发式</strong>，不是语义评判器。</p>
+<h2 id="组内优势">3. 组内优势</h2>
+<p>对每题采样 G 条，计算：</p>
+<pre class="text"><code>mean = sum(r_i) / G
+std  = sqrt(sum((r_i - mean)^2) / G)     # 总体标准差
+A_i  = (r_i - mean) / (std + 1e-6)</code></pre>
+<ul>
+<li>全对 / 全错 → <code>std = 0</code> → 所有 <code>A_i = 0</code> → 无梯度。</li>
+<li>有方差才有学习信号；G=4–8，先在小规模上验证。</li>
+</ul>
+<h2 id="best-of-g-实验步骤">4. best-of-G 实验步骤</h2>
+<h3 id="准备">4.1 准备</h3>
+<ul>
+<li>已合并的 SFT 模型（不是 LoRA adapter）。</li>
+<li><code>mpdd_test_holdout.json</code>（291 题）与 MPDD 图片根目录。</li>
+<li>建议 20–30 题，覆盖六类、正常/异常均衡；脚本默认按 <code>(class, normal)</code> 轮询抽样。</li>
+</ul>
+<h3 id="运行">4.2 运行</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">$PY</span> <span class="op">=</span> <span class="st">&#39;&lt;conda 环境 qwen3vl&gt;\python.exe&#39;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I collab\tutorial\best_of_g<span class="op">.</span><span class="fu">py</span> `</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>model-path <span class="st">&#39;&lt;merged-direct&gt;&#39;</span> `</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>data-path <span class="st">&#39;&lt;mpdd 根目录&gt;&#39;</span> `</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>json-path <span class="st">&#39;&lt;mpdd_test_holdout.json&gt;&#39;</span> `</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>output-dir <span class="st">&#39;&lt;新的输出目录&gt;&#39;</span> `</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>limit <span class="dv">30</span> <span class="op">--</span>G <span class="dv">4</span> <span class="op">--</span>max-pixels <span class="dv">262144</span> <span class="op">--</span>max-new-tokens <span class="dv">32</span> `</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>prompt-style direct <span class="op">--</span>temperature <span class="dv">0.8</span> <span class="op">--</span>top-p <span class="dv">0.95</span></span></code></pre></div>
+<p>脚本逐题、逐条生成（batch=1），16 GB 显存最稳；输出 <code>best_of_g.json</code>、<code>summary.csv</code>、<code>metrics.json</code>。</p>
+<h3 id="记录">4.3 记录</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>g1_accuracy</code></td>
+<td>每题第 1 条回答的准确率</td>
+<td>接近原评估（单样本）</td>
+</tr>
+<tr>
+<td><code>best_accuracy</code></td>
+<td>奖励最高那条的准确率</td>
+<td>≥ G1 才有重排收益</td>
+</tr>
+<tr>
+<td><code>oracle_pass_at_G</code></td>
+<td>G 条里至少一条正确</td>
+<td>上限，不是模型能力</td>
+</tr>
+<tr>
+<td><code>format_rate</code></td>
+<td>格式合格比例</td>
+<td>接近 1</td>
+</tr>
+<tr>
+<td><code>mean_reward</code></td>
+<td>平均奖励</td>
+<td>与准确率正相关</td>
+</tr>
+<tr>
+<td><code>reward_correct_pearson</code></td>
+<td>奖励与正确的相关性</td>
+<td>&gt; 0 且越高越好</td>
+</tr>
+</tbody>
+</table>
+<div class="callout danger">
+<p><span class="callout-title">报告里必须写</span></p>
+<p><strong>best-of-G 是推理时重排，不是策略优化；真实 GRPO 因 16 GB 显存未执行。</strong> oracle pass@G 是上限，不能当作模型提升。</p>
+</div>
+<h2 id="反例检查">5. 反例检查</h2>
+<p>跑完后至少回答这五个问题：</p>
+<ol type="1">
+<li>奖励最高的回答，是不是真的正确？如果不是，哪个分量给错了分？</li>
+<li>全对组占多少？如果 &gt;50%，换更难的题或更弱的基座。</li>
+<li>长度惩罚是否让短而错的回答胜出？把 <code>--w-length</code> 设为 0 对比一次。</li>
+<li>把 <code>--w-correct</code> 降到 0.2，排序是否被格式/长度主导？</li>
+<li>抽 20 条回答人工看：解析、同义表述、模板复述各有多少误判？</li>
+</ol>
+<h2 id="一页纸交付模板">6. 一页纸交付模板</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># 奖励设计（一页）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## 目标</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>用规则奖励让模型在 MPDD VQA 上优先答对，同时保持格式可解析、抑制啰嗦。</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## 分量</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>r_format = 0.2 × <span class="co">[</span><span class="ot">可解析</span><span class="co">]</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>r_correct = +1.0 / −1.0</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>r_reason = +0.2（一致）/ −0.3（矛盾）</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>r_length = −0.001 × max(0, tokens − 128)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## 防刷分</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>正确项主导；格式分只占 0.2</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>反事实题 + 留出集评估，防止语言先验</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>动态采样过滤零方差组</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>抽查 50 条，记录误判率</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## best-of-G 结果（20–30 题）</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>G1 = __%；best-of-G = __%；oracle pass@G = __%</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>格式合格率 = __%；奖励-正确相关 = __</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>结论：奖励是否在正确方向；下一步是换题、换模型还是调权重</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## 诚实边界</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>best-of-G 不是 GRPO；真实 GRPO 未执行；oracle pass@G 是上限。</span></code></pre></div>
+<h2 id="升级为真实-grpo-的门槛">7. 升级为真实 GRPO 的门槛</h2>
+<ul>
+<li>显存 ≥24 GB 或云 GPU。</li>
+<li>TRL 0.24 <code>GRPOTrainer</code> + LoRA；先确认多模态输入支持。</li>
+<li>1 步冒烟峰值 &lt; 可用显存 90% 才继续。</li>
+<li>记录 config / seed / G / beta / reward 版本 / 峰值 / 曲线 / 样例。</li>
+<li>不满足就回退 best-of-G，并在报告里写清原因。</li>
+</ul>
+<p class="small muted">
+配套页面：<a href="../dist/grpo.html">GRPO Bonus</a>（优势计算器、奖励权重试算）、<a href="../dist/reading.html#layer2">文献清单第 2 层</a>。
+</p>
+
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><strong>选题 4 · 多模态质检大模型微调</strong>　内部学习包　·　静态离线页面，不依赖 CDN。</p>
+    <p class="muted">所有数字来自 <code>deliverables/results/</code>、<code>deliverables/figures/</code> 与实验报告；未实测的内容在页内单独标注。构建脚本：<code>collab/build.py</code>。</p>
+  </div>
+</footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/interactive.js"></script>
+</body>
+</html>

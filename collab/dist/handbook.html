@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>深读手册 · 多模态质检大模型微调</title>
+<meta name="description" content="选题 4：多模态质检大模型微调（Qwen3-VL-4B + LlamaFactory + MPDD）组内学习包。">
+<link rel="stylesheet" href="../assets/css/manual.css">
+</head>
+<body data-page="handbook">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">MQ</span>
+      <span class="brand-text"><strong>多模态质检</strong><small>Qwen3-VL · MPDD · 学习包</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a class="nav-home" href="index.html" aria-label="首页">⌂</a><a class="nav-link" href="index.html">30 分钟速览</a><a class="nav-link is-active" href="handbook.html" aria-current="page">深读手册</a><a class="nav-link" href="reading.html">文献清单</a><a class="nav-link" href="reproduce.html">2 小时复现</a><a class="nav-link" href="grpo.html">GRPO Bonus</a><a class="nav-link" href="team.html">团队与提交</a></nav>
+    <div class="header-actions">
+      <button type="button" class="icon-button" id="theme-toggle" aria-label="切换深色模式" title="切换深色模式">◐</button>
+      <button type="button" class="icon-button" id="print-button" aria-label="打印本页" title="打印 / 存为 PDF">⎙</button>
+    </div>
+  </div>
+</header>
+<div class="page-shell">
+  <aside class="toc-panel" aria-label="本页目录">
+    <div class="toc-heading">本页目录</div>
+    <nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#深读手册" id="toc-深读手册">深读手册</a>
+<ul>
+<li><a href="#任务把检测变成问答" id="toc-任务把检测变成问答">1. 任务：把检测变成问答</a></li>
+<li><a href="#数据六类291-张留出" id="toc-数据六类291-张留出">2. 数据：六类、291 张留出</a>
+<ul>
+<li><a href="#划分方式" id="toc-划分方式">2.1 划分方式</a></li>
+<li><a href="#mask-怎么变成-vqa" id="toc-mask-怎么变成-vqa">2.2 mask 怎么变成 VQA</a></li>
+<li><a href="#图像与-token-预算" id="toc-图像与-token-预算">2.3 图像与 token 预算</a></li>
+</ul></li>
+<li><a href="#方法lora-sft-与三种答案格式" id="toc-方法lora-sft-与三种答案格式">3. 方法：LoRA SFT 与三种答案格式</a>
+<ul>
+<li><a href="#为什么是-lora不是-full-fine-tuning" id="toc-为什么是-lora不是-full-fine-tuning">3.1 为什么是 LoRA，不是 full fine-tuning</a></li>
+<li><a href="#三种答案格式" id="toc-三种答案格式">3.2 三种答案格式</a></li>
+<li><a href="#训练设置与显存" id="toc-训练设置与显存">3.3 训练设置与显存</a></li>
+</ul></li>
+<li><a href="#结果8-组评估" id="toc-结果8-组评估">4. 结果：8 组评估</a>
+<ul>
+<li><a href="#主结果" id="toc-主结果">4.1 主结果</a></li>
+<li><a href="#interactive-accuracy" id="toc-interactive-accuracy">4.2 交互：准确率矩阵</a></li>
+<li><a href="#逐类结果" id="toc-逐类结果">4.3 逐类结果</a></li>
+</ul></li>
+<li><a href="#错误分析fp-与-fn-讲的故事" id="toc-错误分析fp-与-fn-讲的故事">5. 错误分析：FP 与 FN 讲的故事</a>
+<ul>
+<li><a href="#一个具体例子" id="toc-一个具体例子">5.1 一个具体例子</a></li>
+</ul></li>
+<li><a href="#讨论cot-到底起了什么作用" id="toc-讨论cot-到底起了什么作用">6. 讨论：CoT 到底起了什么作用</a></li>
+<li><a href="#诚实边界" id="toc-诚实边界">7. 诚实边界</a></li>
+<li><a href="#术语表" id="toc-术语表">术语表</a></li>
+</ul></li>
+</ul>
+</nav>
+  </aside>
+  <main id="main" class="content">
+<h1 id="深读手册">深读手册</h1>
+<p class="lead">
+这一页给“要讲清楚”的人。前半是任务、数据与方法，后半是结果、错误分析和诚实边界。所有数字都能在 <code>deliverables/</code> 里找到对应文件；交互组件只是把同一批数字换一种读法。
+</p>
+<h2 id="任务把检测变成问答">1. 任务：把检测变成问答</h2>
+<p>传统工业异常检测通常只输出一个异常分数：这张图像不像正常样本。它能排序、能画热力图，但说不出“哪里不对、属于哪类缺陷”。课程选题 4 要求换一种形式：让多模态大模型看图回答选择题。</p>
+<p>每道题给两组图：</p>
+<ul>
+<li><strong>图 1</strong>：同类的正常参考图（模板）。训练时用 512 像素副本，评估时同样处理。</li>
+<li><strong>图 2</strong>：待检查图，按 <code>image_max_pixels = 262144</code> 缩放。</li>
+<li><strong>文字</strong>：该类正常样本描述、两类缺陷描述，以及问题 <code>Is there any defect in the object?</code>，选项 <code>A. Yes.</code> / <code>B. No.</code>。</li>
+</ul>
+<p>模型只需输出选项字母。这样“准确率”是可解析、可复算的：取回答中最后一个独立大写 A–E，且必须属于该题选项；不采用课程脚本里无条件的模糊匹配回退。</p>
+<p><strong>为什么用 VQA 而不是分类头？</strong> 分类头只能给标签，VQA 形式还能要求模型给出理由（CoT）、支持换问法、支持后续接入 GRPO 的规则奖励。代价是评估要处理格式解析，且“答对”不等于“看懂了”。</p>
+<h2 id="数据六类291-张留出">2. 数据：六类、291 张留出</h2>
+<p>MPDD 共 1,346 张图：888 张训练正常图、176 张测试正常图、282 张异常图及 282 张对应 mask，图像与 mask 均为 1024×1024。六个类别：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th style="text-align: right;">训练正常</th>
+<th style="text-align: right;">留出正常</th>
+<th style="text-align: right;">留出异常</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bracket_black</td>
+<td style="text-align: right;">289</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td>bracket_brown</td>
+<td style="text-align: right;">185</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr>
+<td>bracket_white</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>connector</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>metal_plate</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td>tubes</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td style="text-align: right;"><strong>888</strong></td>
+<td style="text-align: right;"><strong>176</strong></td>
+<td style="text-align: right;"><strong>115</strong></td>
+</tr>
+</tbody>
+</table>
+<p>想自己核对：打开 <a href="tutorial_01.html">数据与划分教程</a>，按类别筛选，看训练/留出计数与 mask 缩略图。</p>
+<p class="small muted">
+表：本项目实际使用的划分。课程说明里“282 正常 + 176 异常”的顺序与磁盘目录相反；总数 1,346 一致，本文以实际目录与 <code>splits.json</code> 为准。
+</p>
+<h3 id="划分方式">2.1 划分方式</h3>
+<ul>
+<li>seed 42，按<strong>类别 × 缺陷子类型</strong>分层。</li>
+<li>282 张异常图按 60% / 40% 切成 167 张训练、115 张留出。</li>
+<li>176 张测试正常图<strong>全部留出</strong>；888 张训练正常图用于训练与正常参考。</li>
+<li>缺陷图按 3 倍重复生成训练样本，每种答案格式 <strong>1,389 条</strong>。</li>
+<li>留出评估集 = 176 正常 + 115 异常 = <strong>291 张</strong>。</li>
+</ul>
+<p>异常训练样本来自原测试集的一部分，所以留出集与官方测试集<strong>不是同一分布</strong>。这一点必须写进报告和答辩，不能把 93.98% 和论文的全测试集数字直接比。</p>
+<p>按文件内容 SHA-256 检查，训练图与留出图没有字节完全相同的跨集合副本；但这种方法不能排除重编码或视觉上近似重复的图。</p>
+<h3 id="mask-怎么变成-vqa">2.2 mask 怎么变成 VQA</h3>
+<p>mask 不直接喂给模型，而是用来<strong>生成监督信号</strong>：</p>
+<ol type="1">
+<li>由 mask 的连通区域得到缺陷位置（用“左上 / 中间 / 右下”等粗略方位描述）。</li>
+<li>由类别与子类型目录名得到缺陷类型（如 <code>hole</code>、<code>bend_and_parts_mismatch</code>、<code>scratches</code>）。</li>
+<li>把“比较参考图 → 观察差异 → 指向缺陷类型 → 给选项”写成固定模板，得到 CoT 答案。</li>
+</ol>
+<p>因此 CoT 文本是<strong>程序化生成的合成监督</strong>，不是人工逐图标注，也不代表模型真实观察。它控制的是答案格式与行为，不是“可解释推理”的证据。</p>
+<figure>
+<img src="../assets/img/pipeline.svg" alt="从原始图像与 mask 到 VQA、LoRA 微调和留出集评估" />
+<figcaption aria-hidden="true">从原始图像与 mask 到 VQA、LoRA 微调和留出集评估</figcaption>
+</figure>
+<h3 id="图像与-token-预算">2.3 图像与 token 预算</h3>
+<p>训练参考图另存为 512 像素副本；查询图按 262144 像素上限缩放。该设置下最长双图样本 <strong>897 token</strong>，低于 2048 的截断长度，训练无截断。评估必须使用同一个 <code>--max-pixels 262144</code>，否则对比不公平。</p>
+<h2 id="方法lora-sft-与三种答案格式">3. 方法：LoRA SFT 与三种答案格式</h2>
+<h3 id="为什么是-lora不是-full-fine-tuning">3.1 为什么是 LoRA，不是 full fine-tuning</h3>
+<p>本机只有一块 16 GB 的 RTX 3080 Ti Laptop。4B 模型做 bf16 全量微调，仅权重、梯度和优化器状态就远超显存；LoRA 只训练低秩旁路，冻结原权重，显存与存储都可控。代价是容量有限，且视觉塔没有适配——本项目也刻意冻结了视觉塔与多模态投影层。</p>
+<p>LoRA 配置：</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rank <code>r</code></td>
+<td>16</td>
+<td>低秩旁路的秩</td>
+</tr>
+<tr>
+<td><code>alpha</code></td>
+<td>32</td>
+<td>缩放，常取 2r</td>
+</tr>
+<tr>
+<td><code>dropout</code></td>
+<td>0.05</td>
+<td>旁路 dropout</td>
+</tr>
+<tr>
+<td><code>lora_target</code></td>
+<td><code>all</code></td>
+<td>线性层全部挂 LoRA</td>
+</tr>
+<tr>
+<td>冻结</td>
+<td>视觉塔 + 投影层</td>
+<td>只适配语言侧</td>
+</tr>
+<tr>
+<td>可训练参数</td>
+<td><strong>33,030,144</strong></td>
+<td>占总量 <strong>0.74%</strong></td>
+</tr>
+<tr>
+<td>精度</td>
+<td>bf16</td>
+<td>梯度检查点开启</td>
+</tr>
+<tr>
+<td>batch</td>
+<td>1 × 梯度累积 8</td>
+<td>有效批大小 8</td>
+</tr>
+<tr>
+<td>学习率</td>
+<td>1e-4，cosine，warmup 0.1</td>
+<td></td>
+</tr>
+<tr>
+<td>epoch / 步数</td>
+<td>3 / <strong>522</strong></td>
+<td>cutoff 2048</td>
+</tr>
+</tbody>
+</table>
+<p class="small muted">
+参数量核对：Qwen3-VL-4B 的 hidden=2560、intermediate=9728、36 层；<code>all</code> 目标下每层 LoRA 参数为 <code>r(11H+3I)</code>，r=16 时每层 917,504，36 层正好 33,030,144。下面的估算器用同一个公式，你可以改 rank 或目标模块看变化。
+</p>
+<div id="lora-tool" class="tool">
+<div class="tool-head">
+<h3>
+LoRA 可训练参数估算
+</h3>
+<span class="tool-note">锚点：报告实测 33,030,144（0.74%）</span>
+</div>
+<div class="tool-body">
+<div class="controls">
+<div class="control">
+<label for="lora-rank">rank r = <span id="lora-rank-value">r = 16</span></label><input type="range" id="lora-rank" min="4" max="64" step="2" value="16">
+</div>
+<div class="control">
+<label for="lora-target">目标模块</label><select id="lora-target"><option value="all">all（q,k,v,o + MLP）</option><option value="attn">仅注意力（q,k,v,o）</option><option value="qv">仅 q,v</option></select>
+</div>
+<div class="control">
+<label for="lora-hidden">hidden size</label><input type="number" id="lora-hidden" value="2560" step="128" min="512">
+</div>
+<div class="control">
+<label for="lora-inter">intermediate size</label><input type="number" id="lora-inter" value="9728" step="128" min="512">
+</div>
+<div class="control">
+<label for="lora-layers">层数</label><input type="number" id="lora-layers" value="36" step="1" min="1">
+</div>
+</div>
+<div class="readout">
+<div class="cell">
+<span class="k">可训练参数</span><span id="lora-params" class="v">—</span>
+</div>
+<div class="cell">
+<span class="k">占总量比例</span><span id="lora-ratio" class="v">—</span>
+</div>
+<div class="cell">
+<span class="k">每层参数</span><span id="lora-perlayer" class="v">—</span>
+</div>
+</div>
+<p class="status-line" id="lora-check">
+—
+</p>
+<p class="small muted">
+总量按报告 0.74% 反推约 4.46B；估算只计 LoRA 旁路，不含 bias / norm。视觉塔与投影层冻结，不计入。
+</p>
+</div>
+</div>
+<h3 id="三种答案格式">3.2 三种答案格式</h3>
+<p>三个 SFT 变体<strong>只有训练数据不同</strong>，训练配置、步数、数据量完全一致。这样比较的是“答案格式”，不是“训练预算”。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>变体</th>
+<th>训练答案格式</th>
+<th>一句话例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>direct</code></td>
+<td>只给字母</td>
+<td><code>Answer: B.</code></td>
+</tr>
+<tr>
+<td><code>cot_generic</code></td>
+<td>先写与参考图的比较，再给字母</td>
+<td><code>Compare the query with the normal reference. No clear defect is apparent in the comparison. Answer: B.</code></td>
+</tr>
+<tr>
+<td><code>cot_prior</code></td>
+<td>比较后点明与哪类缺陷描述一致，再给字母</td>
+<td><code>Consider the possible defects in the supplied class description ... This is consistent with hole. Answer: A.</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>cot_prior</code> 与 <code>cot_generic</code> 的差别在“是否显式引用缺陷类别先验”。前者在推理提示下略高（88.89 vs 87.74），但只差约 1 个百分点，单次划分不足以断言优劣。</p>
+<h3 id="训练设置与显存">3.3 训练设置与显存</h3>
+<p>显存按降级阶梯实测（512 像素参考图、2048 token、5 步冒烟）：</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;"><code>image_max_pixels</code></th>
+<th style="text-align: right;">整卡峰值</th>
+<th style="text-align: right;">PyTorch 分配峰值</th>
+<th style="text-align: right;">PyTorch 保留峰值</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">501760</td>
+<td style="text-align: right;">16027 MiB</td>
+<td style="text-align: right;">11143 MiB</td>
+<td style="text-align: right;">15438 MiB</td>
+<td>超过 15 GiB 计划线</td>
+</tr>
+<tr>
+<td style="text-align: right;">262144</td>
+<td style="text-align: right;">14627 MiB</td>
+<td style="text-align: right;">10687 MiB</td>
+<td style="text-align: right;">14038 MiB</td>
+<td>留约 1.7 GB，采用</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<img src="../assets/img/loss_curves.png" alt="三种训练格式的 loss 曲线">
+<figcaption>
+三种变体的训练 loss 都在数十步内降到 1 以下，之后缓慢下降，末段接近 0.01。数据量小、格式单一，模型很快拟合答题模式。
+</figcaption>
+</figure>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr>
+<th>变体</th>
+<th style="text-align: right;">步数</th>
+<th>用时</th>
+<th style="text-align: right;">train loss</th>
+<th style="text-align: right;">整卡显存峰值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>direct</td>
+<td style="text-align: right;">522</td>
+<td>2 h 31 min</td>
+<td style="text-align: right;">0.197（5.89 → 末步 0.013）</td>
+<td style="text-align: right;">14627 MiB</td>
+</tr>
+<tr>
+<td>cot_generic</td>
+<td style="text-align: right;">522</td>
+<td>3 h 38 min（含睡眠拖慢）</td>
+<td style="text-align: right;">0.195（末步 0.011）</td>
+<td style="text-align: right;">15237 MiB</td>
+</tr>
+<tr>
+<td>cot_prior</td>
+<td style="text-align: right;">522</td>
+<td>3 h 04 min</td>
+<td style="text-align: right;">0.200</td>
+<td style="text-align: right;">16154 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>后两次整卡峰值偏高，是因为为防系统睡眠让显示器常亮，桌面进程额外占用显存；训练本身没有 OOM。Windows 缓存分配器的预留使整卡读数比 PyTorch 分配峰值高约 4 GB，报告同时给出两个口径。</p>
+<h2 id="结果8-组评估">4. 结果：8 组评估</h2>
+<h3 id="主结果">4.1 主结果</h3>
+<p>四个模型 × 两种评估提示，六类均衡准确率的宏平均（单位 %）：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">直接作答提示</th>
+<th style="text-align: right;">先思考再作答提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基座 Qwen3-VL-4B-Instruct</td>
+<td style="text-align: right;">71.78</td>
+<td style="text-align: right;">60.73</td>
+</tr>
+<tr>
+<td>微调 · 直接答案</td>
+<td style="text-align: right;"><strong>93.98</strong></td>
+<td style="text-align: right;">74.87</td>
+</tr>
+<tr>
+<td>微调 · 通用 CoT</td>
+<td style="text-align: right;">80.27</td>
+<td style="text-align: right;">87.74</td>
+</tr>
+<tr>
+<td>微调 · 缺陷先验 CoT</td>
+<td style="text-align: right;">78.46</td>
+<td style="text-align: right;"><strong>88.89</strong></td>
+</tr>
+</tbody>
+</table>
+<p class="small muted">
+主表基座直接提示用 262144 像素设置（<code>base-direct-262k</code>）。另有一组 1003520 像素的留档 <code>base-direct</code>，宏平均 71.46%，不在主表内。
+</p>
+<figure>
+<img src="../assets/img/accuracy_matrix.png" alt="准确率矩阵：8 组主评估的宏平均" />
+<figcaption aria-hidden="true">准确率矩阵：8 组主评估的宏平均</figcaption>
+</figure>
+<p>读法：</p>
+<ul>
+<li><strong>直接提示下，直接答案变体最强（93.98）</strong>。训练和评估的格式一致，模型只需输出字母。</li>
+<li><strong>推理提示下，CoT 变体反超（87.74 / 88.89）</strong>，而直接答案变体掉到 74.87。让一个只学过“输出字母”的模型先写推理，格式与训练分布不一致，反而更容易乱。</li>
+<li>基座在推理提示下只有 60.73，几乎贴验收线；微调后的 CoT 变体把这一列拉到 87 以上。</li>
+</ul>
+<h3 id="interactive-accuracy">4.2 交互：准确率矩阵</h3>
+<div id="accuracy-tool" class="tool">
+<div class="tool-head">
+<h3>
+筛选模型与提示，切换读数口径
+</h3>
+<span class="tool-note">数据：8 组主评估</span>
+</div>
+<div class="tool-body">
+<div class="controls">
+<div class="control">
+<label for="acc-model">模型</label><select id="acc-model"><option value="all">全部</option></select>
+</div>
+<div class="control">
+<label for="acc-prompt">提示</label><select id="acc-prompt"><option value="all">全部</option><option value="direct">直接提示</option><option value="reasoning">推理提示</option></select>
+</div>
+</div>
+<div class="metric-row">
+<button type="button" class="chip is-active" data-metric="macro">
+宏平均
+</button>
+<button type="button" class="chip" data-metric="strict">
+strict 格式
+</button>
+<button type="button" class="chip" data-metric="class">
+逐类
+</button>
+</div>
+<div id="acc-table">
+
+</div>
+<div id="acc-detail">
+
+</div>
+<p class="small muted">
+点击宏平均单元格可看该设置的逐类明细。strict 口径只在格式不合格的回答上与主指标不同；逐类单元格是该类的均衡准确率。
+</p>
+</div>
+</div>
+<h3 id="逐类结果">4.3 逐类结果</h3>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>模型 / 提示</th>
+<th>black</th>
+<th>brown</th>
+<th>white</th>
+<th>connector</th>
+<th>plate</th>
+<th>tubes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基座 / 直接</td>
+<td>50 / 95</td>
+<td>58 / 52</td>
+<td>77 / 58</td>
+<td>17 / 100</td>
+<td>62 / 100</td>
+<td>97 / 96</td>
+</tr>
+<tr>
+<td>基座 / 推理</td>
+<td>88 / 5</td>
+<td>85 / 5</td>
+<td>77 / 25</td>
+<td>33 / 67</td>
+<td>77 / 97</td>
+<td>100 / 71</td>
+</tr>
+<tr>
+<td>直接答案 / 直接</td>
+<td>100 / 79</td>
+<td>96 / 76</td>
+<td>100 / 83</td>
+<td>97 / 100</td>
+<td>100 / 100</td>
+<td>100 / 96</td>
+</tr>
+<tr>
+<td>直接答案 / 推理</td>
+<td>94 / 63</td>
+<td>77 / 19</td>
+<td>90 / 42</td>
+<td>87 / 67</td>
+<td>92 / 90</td>
+<td>100 / 79</td>
+</tr>
+<tr>
+<td>通用 CoT / 直接</td>
+<td>100 / 74</td>
+<td>100 / 0</td>
+<td>100 / 50</td>
+<td>97 / 50</td>
+<td>100 / 100</td>
+<td>100 / 93</td>
+</tr>
+<tr>
+<td>通用 CoT / 推理</td>
+<td>97 / 79</td>
+<td>88 / 24</td>
+<td>97 / 75</td>
+<td>97 / 100</td>
+<td>100 / 100</td>
+<td>100 / 96</td>
+</tr>
+<tr>
+<td>缺陷先验 CoT / 直接</td>
+<td>100 / 74</td>
+<td>100 / 0</td>
+<td>100 / 58</td>
+<td>100 / 17</td>
+<td>100 / 100</td>
+<td>100 / 93</td>
+</tr>
+<tr>
+<td>缺陷先验 CoT / 推理</td>
+<td>97 / 74</td>
+<td>88 / 38</td>
+<td>97 / 83</td>
+<td>97 / 100</td>
+<td>100 / 100</td>
+<td>100 / 93</td>
+</tr>
+</tbody>
+</table>
+<p class="small muted">
+单元格为“正常准确率 / 异常准确率”（%）。black / brown / white 指三个 bracket_* 类别，plate 指 metal_plate。每类留出异常只有 6–29 张，一两个错误就会明显改变百分比。
+</p>
+<figure>
+<img src="../assets/img/per_class_direct.png" alt="直接答案变体的逐类准确率" />
+<figcaption aria-hidden="true">直接答案变体的逐类准确率</figcaption>
+</figure>
+<p>直接答案变体的强项是绝大多数类别接近满分；短板集中在 bracket_black（79）与 bracket_brown（76）的异常召回。这两类也是后续 GRPO / best-of-G 最值得挑题的来源。</p>
+<h2 id="错误分析fp-与-fn-讲的故事">5. 错误分析：FP 与 FN 讲的故事</h2>
+<p>对 291 张留出图，把“正常图被判缺陷”记为 FP，把“缺陷图被判正常”记为 FN：</p>
+<table>
+<thead>
+<tr>
+<th>模型 / 提示</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">FN</th>
+<th style="text-align: right;">未解析</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基座 / 直接</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>基座 / 推理</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr>
+<td>直接答案 / 直接</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>直接答案 / 推理</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td>通用 CoT / 直接</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>通用 CoT / 推理</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>缺陷先验 CoT / 直接</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>缺陷先验 CoT / 推理</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>三个现象：</p>
+<ol type="1">
+<li><strong>基座严重偏向“有缺陷”</strong>：直接提示下把 176 张正常图里的 70 张判成缺陷。微调后这一偏向基本消失（直接答案变体 FP=2）。</li>
+<li><strong>CoT 变体在直接提示下转向另一侧</strong>：几乎不误报（FP 0–1），但漏掉 37–38 张缺陷图，bracket_brown 的异常准确率掉到 0。它们学到的是“先比较再作答”的行为，不是“更会判别”。</li>
+<li><strong>同一模型换提示，错误结构完全改变</strong>。CoT 变体用推理提示时 FP/FN 都降下来，说明训练格式与评估提示对齐，比“有没有 CoT”更重要。</li>
+</ol>
+<h3 id="一个具体例子">5.1 一个具体例子</h3>
+<p>留出图 <code>bracket_brown/test/bend_and_parts_mismatch/013.png</code>，标签是“有缺陷”（A）。8 个设置的回答分成三派：</p>
+<ul>
+<li>基座直接提示：<code>A</code>（对）。</li>
+<li>直接答案变体：直接提示 <code>Answer: A.</code>（对）；推理提示写了一大段“螺丝缺失是缺陷”，最后 <code>Answer: A.</code>（对）。</li>
+<li>两个 CoT 变体：直接提示只输出 <code>B</code>；推理提示写“No clear defect … Answer: B.”（错）。</li>
+</ul>
+<p>这个例子说明：<strong>CoT 训练不等于推理能力提升</strong>。<code>cot_*</code> 模型在推理提示下能生成通顺的比较，但面对 bracket_brown 的细微缺陷仍会给出错误结论；而直接答案模型在推理提示下反而因为格式不熟而掉点。</p>
+<p>想复算：打开 <a href="tutorial_03.html">评估与错误教程</a>，切换模型 / 提示，核对宏平均与 FP/FN 计数。</p>
+<h2 id="讨论cot-到底起了什么作用">6. 讨论：CoT 到底起了什么作用</h2>
+<p>把结果放在一起，最稳的解释是<strong>行为约束 / 正则化</strong>，而不是“判别能力提升”：</p>
+<ul>
+<li>训练时 CoT 把“先比较、再作答”写进答案分布，模型学会了这个格式。</li>
+<li>当评估提示也要求“先思考再作答”时，格式对齐，CoT 变体表现好（87–89）。</li>
+<li>当评估只要求直接作答时，CoT 变体要么只输出字母（丢失训练时的比较行为），要么输出与提示不匹配的长文本，表现掉到 78–80。</li>
+<li>直接答案变体相反：训练与评估都只要求字母，93.98 最高；一旦要求推理，格式不熟，掉到 74.87。</li>
+</ul>
+<p>所以“哪种方法更好”没有单一答案，取决于<strong>评估协议</strong>。课程评分最可能采用直接提示，因此 93.98 是最值得强调的数字；但这不意味着 CoT 没有价值——它在推理提示下确实把基座从 60.73 拉到 88 以上。</p>
+<h2 id="诚实边界">7. 诚实边界</h2>
+<div class="callout danger">
+<p><span class="callout-title">写进报告与 PPT 的限定</span></p>
+<ul>
+<li><strong>GRPO 未真实训练</strong>：16 GB 本机不可行；best-of-G 只是推理时重排，不是策略优化。</li>
+<li><strong>GRPO 信号可能不足</strong>：SFT 已 94%，G=8 时约 61% 的组全对、优势为 0；必须先选难题 / 弱模型 / 动态采样。</li>
+<li><strong>CoT 是合成监督</strong>：按标签与 mask 程序化生成，不代表模型真实观察或推理。</li>
+<li><strong>留出集非官方测试集</strong>：异常训练样本来自原测试集的一部分，分布不同；93.98% 不能与论文数字直接比。</li>
+<li><strong>单 seed / 小样本</strong>：每类留出缺陷 6–29 张，connector 仅 6 张；1 个百分点不显著。</li>
+<li><strong>Windows 显存读数</strong>：整卡比 PyTorch 分配峰值高约 4 GB；报告用两个口径并说明。</li>
+<li><strong>课程框架限制</strong>：LlamaFactory 0.9.5.dev0（commit <code>436d26b</code>）不带 GRPO；TRL 版本与课程版不同，复现需固定版本。</li>
+</ul>
+</div>
+<h2 id="术语表">术语表</h2>
+<dl class="terms">
+<div class="term">
+<dt>
+SFT
+</dt>
+<dd>
+Supervised Fine-Tuning，用“输入 → 目标输出”配对数据做监督微调。
+</dd>
+</div>
+<div class="term">
+<dt>
+LoRA
+</dt>
+<dd>
+Low-Rank Adaptation，冻结原权重，只训练低秩旁路矩阵；显存与存储开销小。
+</dd>
+</div>
+<div class="term">
+<dt>
+CoT
+</dt>
+<dd>
+Chain of Thought，让模型先写中间推理再给答案；本项目的 CoT 是模板生成的合成文本。
+</dd>
+</div>
+<div class="term">
+<dt>
+VQA
+</dt>
+<dd>
+Visual Question Answering，图像 + 问题 → 答案；本项目是二选一的是否缺陷题。
+</dd>
+</div>
+<div class="term">
+<dt>
+宏平均
+</dt>
+<dd>
+先算每类 <code>(正常准确率 + 异常准确率) / 2</code>，再对六类取平均；避免正常图多导致虚高。
+</dd>
+</div>
+<div class="term">
+<dt>
+strict
+</dt>
+<dd>
+更严格的格式判定：回答必须完全符合该提示要求的格式，否则记为不合格。
+</dd>
+</div>
+<div class="term">
+<dt>
+FP / FN
+</dt>
+<dd>
+假阳性（正常判缺陷）/ 假阴性（缺陷判正常）。
+</dd>
+</div>
+<div class="term">
+<dt>
+best-of-G
+</dt>
+<dd>
+同一问题采样 G 条回答，用奖励函数选一条；是推理时重排，不更新模型。
+</dd>
+</div>
+<div class="term">
+<dt>
+GRPO
+</dt>
+<dd>
+Group Relative Policy Optimization，用组内相对奖励代替 critic 的强化学习算法。
+</dd>
+</div>
+<div class="term">
+<dt>
+RLVR
+</dt>
+<dd>
+Reinforcement Learning with Verifiable Rewards，用可规则验证的奖励做强化学习。
+</dd>
+</div>
+</dl>
+<p class="small muted">
+下一站：<a href="reproduce.html">2 小时复现</a>，或 <a href="grpo.html">GRPO Bonus</a>。原始报告与逐题记录在项目 <code>deliverables/</code>。
+</p>
+
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><strong>选题 4 · 多模态质检大模型微调</strong>　内部学习包　·　静态离线页面，不依赖 CDN。</p>
+    <p class="muted">所有数字来自 <code>deliverables/results/</code>、<code>deliverables/figures/</code> 与实验报告；未实测的内容在页内单独标注。构建脚本：<code>collab/build.py</code>。</p>
+  </div>
+</footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/interactive.js"></script>
+</body>
+</html>

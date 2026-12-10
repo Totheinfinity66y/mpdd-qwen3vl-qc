@@ -1,0 +1,158 @@
+[
+  {
+    "file": "bracket_black_normal.png",
+    "class": "bracket_black",
+    "label": "normal",
+    "source_image_path": "mpdd/bracket_black/test_good/000.png",
+    "question": "This is a image of bracket_black Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "B",
+    "mask_path": ""
+  },
+  {
+    "file": "bracket_black_abnormal.png",
+    "class": "bracket_black",
+    "label": "abnormal",
+    "source_image_path": "mpdd/bracket_black/test/hole/000.png",
+    "question": "This is a image of bracket_black Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "A",
+    "mask_path": "mpdd/bracket_black/ground_truth/hole/000_mask.png"
+  },
+  {
+    "file": "bracket_brown_normal.png",
+    "class": "bracket_brown",
+    "label": "normal",
+    "source_image_path": "mpdd/bracket_brown/test_good/000.png",
+    "question": "This is a image of bracket_brown Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "B",
+    "mask_path": ""
+  },
+  {
+    "file": "bracket_brown_abnormal.png",
+    "class": "bracket_brown",
+    "label": "abnormal",
+    "source_image_path": "mpdd/bracket_brown/test/bend_and_parts_mismatch/001.png",
+    "question": "This is a image of bracket_brown Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "A",
+    "mask_path": "mpdd/bracket_brown/ground_truth/bend_and_parts_mismatch/001_mask.png"
+  },
+  {
+    "file": "bracket_white_normal.png",
+    "class": "bracket_white",
+    "label": "normal",
+    "source_image_path": "mpdd/bracket_white/test_good/000.png",
+    "question": "This is a image of bracket_white Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "B",
+    "mask_path": ""
+  },
+  {
+    "file": "bracket_white_abnormal.png",
+    "class": "bracket_white",
+    "label": "abnormal",
+    "source_image_path": "mpdd/bracket_white/test/defective_painting/003.png",
+    "question": "This is a image of bracket_white Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "A",
+    "mask_path": "mpdd/bracket_white/ground_truth/defective_painting/003_mask.png"
+  },
+  {
+    "file": "connector_normal.png",
+    "class": "connector",
+    "label": "normal",
+    "source_image_path": "mpdd/connector/test_good/000.png",
+    "question": "This is a image of connector Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "B",
+    "mask_path": ""
+  },
+  {
+    "file": "connector_abnormal.png",
+    "class": "connector",
+    "label": "abnormal",
+    "source_image_path": "mpdd/connector/test/parts_mismatch/001.png",
+    "question": "This is a image of connector Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "A",
+    "mask_path": "mpdd/connector/ground_truth/parts_mismatch/001_mask.png"
+  },
+  {
+    "file": "metal_plate_normal.png",
+    "class": "metal_plate",
+    "label": "normal",
+    "source_image_path": "mpdd/metal_plate/test_good/000.png",
+    "question": "This is a image of metal_plate Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "B",
+    "mask_path": ""
+  },
+  {
+    "file": "metal_plate_abnormal.png",
+    "class": "metal_plate",
+    "label": "abnormal",
+    "source_image_path": "mpdd/metal_plate/test/major_rust/001.png",
+    "question": "This is a image of metal_plate Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "A",
+    "mask_path": "mpdd/metal_plate/ground_truth/major_rust/001_mask.png"
+  },
+  {
+    "file": "tubes_normal.png",
+    "class": "tubes",
+    "label": "normal",
+    "source_image_path": "mpdd/tubes/test_good/000.png",
+    "question": "This is a image of tubes Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "B",
+    "mask_path": ""
+  },
+  {
+    "file": "tubes_abnormal.png",
+    "class": "tubes",
+    "label": "abnormal",
+    "source_image_path": "mpdd/tubes/test/anomalous/000.png",
+    "question": "This is a image of tubes Is there any defect in the object?",
+    "options": {
+      "A": "Yes.",
+      "B": "No."
+    },
+    "answer": "A",
+    "mask_path": "mpdd/tubes/ground_truth/anomalous/000_mask.png"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "card_mib": 16384,
+  "measured": [
+    {
+      "pixels": 262144,
+      "total": 14627,
+      "alloc": 10687,
+      "reserved": 14038,
+      "label": "正式训练 / 评估采用"
+    },
+    {
+      "pixels": 501760,
+      "total": 16027,
+      "alloc": 11143,
+      "reserved": 15438,
+      "label": "超过 15 GiB 计划线，未采用"
+    }
+  ],
+  "training_peaks": [
+    14627,
+    15237,
+    16154
+  ],
+  "training_peak_notes": [
+    "direct · 2 h 31 min",
+    "cot_generic · 3 h 38 min（含 Modern Standby 拖慢）",
+    "cot_prior · 3 h 04 min"
+  ]
+}

@@ -1,0 +1,10 @@
+setting,macro_average
+base-direct,71.45778107126792
+base-direct-262k,71.77656681768524
+base-reasoning,60.725873869022685
+ft-cot-generic-direct,80.26733500417711
+ft-cot-generic-reasoning,87.73794462116831
+ft-cot-prior-direct,78.46177944862156
+ft-cot-prior-reasoning,88.88664971724182
+ft-direct-direct,93.9766885161622
+ft-direct-reasoning,74.867740333371

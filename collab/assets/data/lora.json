@@ -1,0 +1,12 @@
+{
+  "hidden": 2560,
+  "intermediate": 9728,
+  "layers": 36,
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "trainable": 33030144,
+  "total_approx": 4460000000,
+  "ratio_reported": 0.0074,
+  "note": "报告实测：r=16、alpha=32、lora_target=all、冻结视觉塔与投影层。"
+}

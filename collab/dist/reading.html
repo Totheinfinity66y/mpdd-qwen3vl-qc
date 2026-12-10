@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>分级文献清单 · 多模态质检大模型微调</title>
+<meta name="description" content="选题 4：多模态质检大模型微调（Qwen3-VL-4B + LlamaFactory + MPDD）组内学习包。">
+<link rel="stylesheet" href="../assets/css/manual.css">
+</head>
+<body data-page="reading">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">MQ</span>
+      <span class="brand-text"><strong>多模态质检</strong><small>Qwen3-VL · MPDD · 学习包</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a class="nav-home" href="index.html" aria-label="首页">⌂</a><a class="nav-link" href="index.html">30 分钟速览</a><a class="nav-link" href="handbook.html">深读手册</a><a class="nav-link is-active" href="reading.html" aria-current="page">文献清单</a><a class="nav-link" href="reproduce.html">2 小时复现</a><a class="nav-link" href="grpo.html">GRPO Bonus</a><a class="nav-link" href="team.html">团队与提交</a></nav>
+    <div class="header-actions">
+      <button type="button" class="icon-button" id="theme-toggle" aria-label="切换深色模式" title="切换深色模式">◐</button>
+      <button type="button" class="icon-button" id="print-button" aria-label="打印本页" title="打印 / 存为 PDF">⎙</button>
+    </div>
+  </div>
+</header>
+<div class="page-shell">
+  <aside class="toc-panel" aria-label="本页目录">
+    <div class="toc-heading">本页目录</div>
+    <nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#分级文献清单" id="toc-分级文献清单">分级文献清单</a>
+<ul>
+<li><a href="#layer0" id="toc-layer0">第 0 层：30 分钟建立直觉</a></li>
+<li><a href="#layer1" id="toc-layer1">第 1 层：微调主线（必读 4 篇）</a></li>
+<li><a href="#layer2" id="toc-layer2">第 2 层：GRPO / RLVR（必读 3–4 篇 + 1 个工程教程）</a></li>
+<li><a href="#layer3" id="toc-layer3">第 3 层：任务与应用（按需）</a></li>
+<li><a href="#工程教程媒介特色与可借鉴点" id="toc-工程教程媒介特色与可借鉴点">工程教程：媒介特色与可借鉴点</a></li>
+<li><a href="#阅读与项目的映射" id="toc-阅读与项目的映射">阅读与项目的映射</a></li>
+<li><a href="#三问笔记模板可选不强制" id="toc-三问笔记模板可选不强制">“三问笔记”模板（可选，不强制）</a></li>
+</ul></li>
+</ul>
+</nav>
+  </aside>
+  <main id="main" class="content">
+<h1 id="分级文献清单">分级文献清单</h1>
+<p class="lead">
+只给清单，不组织 journal club。按“先能听懂 → 再能复现 → 最后能设计奖励”排序；每篇标清为什么读、读哪节、预计多久、对应项目哪一步、读完能回答什么。愿意深入的人自取，不强制写笔记。
+</p>
+<div class="callout note">
+<p><span class="callout-title">使用规则（组内约定）</span></p>
+<ul>
+<li><strong>清单本身是主产物。</strong> 不设固定主讲、不单独安排文献讨论会、不强制每人写笔记。</li>
+<li>想深入的人：第 0/1 层各选 1 篇、第 2 层至少 1 篇，在 <code>team/notes/</code> 写一页“三问笔记”。不写也不影响进度。</li>
+<li>组会上有人主动分享，最多 3 分钟；讲不清的段落标“待核对”，不展开成正式讨论。</li>
+<li>每篇都标了“对应项目哪一步”，避免读完不知道用在哪。</li>
+</ul>
+</div>
+<h2 id="layer0">第 0 层：30 分钟建立直觉</h2>
+<p>不读原文也能听懂汇报。先建立“模型长什么样、微调在做什么”的图景。</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>资源</th>
+<th>为什么读</th>
+<th>读哪节</th>
+<th style="text-align: right;">时间</th>
+<th>对应项目</th>
+<th>读完能回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jay Alammar, <em>The Illustrated Transformer</em></td>
+<td>注意力与 Transformer 的可视化直觉，比公式好入口</td>
+<td>全文</td>
+<td style="text-align: right;">20 min</td>
+<td>0 选题</td>
+<td>为什么模型能“看图 + 读问题”</td>
+</tr>
+<tr>
+<td>HuggingFace LLM Course / smol-course</td>
+<td>预训练 → SFT → 偏好对齐的全景</td>
+<td>SFT / 微调两章</td>
+<td style="text-align: right;">30 min</td>
+<td>1 环境、5 配置</td>
+<td>SFT 与预训练差在哪</td>
+</tr>
+<tr>
+<td>LLaMA-Factory 文档（SFT、LoRA、多模态）</td>
+<td>我们实际用的工具：YAML 字段、LoRA 配置、多模态模板</td>
+<td>快速开始 + LoRA 配置</td>
+<td style="text-align: right;">20 min</td>
+<td>5 配置、6 训练</td>
+<td>一份训练 YAML 每个字段在干什么</td>
+</tr>
+<tr>
+<td>课程作业说明 <code>reference/大作业选题-多模态质检大模型微调_2026.md</code></td>
+<td>任务边界、提交物、Bonus 要求</td>
+<td>全文</td>
+<td style="text-align: right;">10 min</td>
+<td>0 选题</td>
+<td>60% 验收线、要交哪四样东西</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layer1">第 1 层：微调主线（必读 4 篇）</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>论文</th>
+<th>为什么读</th>
+<th>读哪节</th>
+<th style="text-align: right;">时间</th>
+<th>对应项目</th>
+<th>读完能回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vaswani et al., <em>Attention Is All You Need</em> (2017), <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></td>
+<td>模型结构的最小共识</td>
+<td>§3–4，其余跳过</td>
+<td style="text-align: right;">30 min</td>
+<td>1 环境</td>
+<td>注意力、残差、位置编码各解决什么</td>
+</tr>
+<tr>
+<td>Brown et al., <em>Language Models are Few-Shot Learners</em> (2020), <a href="https://arxiv.org/abs/2005.14165">arXiv:2005.14165</a></td>
+<td>为什么“预训练 + 提示”不够，需要微调</td>
+<td>§1–2</td>
+<td style="text-align: right;">20 min</td>
+<td>4 基线</td>
+<td>基座 71.78% 的能力边界从哪来</td>
+</tr>
+<tr>
+<td>Ouyang et al., <em>Training language models to follow instructions with human feedback</em> (2022), <a href="https://arxiv.org/abs/2203.02155">arXiv:2203.02155</a></td>
+<td>SFT → RM → PPO 的标准三段式；GRPO 的前身语境</td>
+<td>§2–3</td>
+<td style="text-align: right;">40 min</td>
+<td>6 训练、9 GRPO</td>
+<td>SFT 在整条对齐流水线里的位置</td>
+</tr>
+<tr>
+<td>Hu et al., <em>LoRA: Low-Rank Adaptation of Large Language Models</em> (2021), <a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></td>
+<td>我们为什么选 LoRA、rank / alpha 在做什么</td>
+<td>§1–4</td>
+<td style="text-align: right;">40 min</td>
+<td>5 配置、6 训练</td>
+<td>为什么 0.74% 参数也能改变行为</td>
+</tr>
+</tbody>
+</table>
+<p><strong>可选（按需）</strong></p>
+<ul>
+<li>Dettmers et al., <em>QLoRA</em> (2023), <a href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a>：§3 的 4-bit NormalFloat / 双量化 / paged optimizer，看显存极限还能怎么压。</li>
+<li>Han et al., <em>Parameter-Efficient Fine-Tuning for Large Models: A Comprehensive Survey</em> (2024), <a href="https://arxiv.org/abs/2403.14608">arXiv:2403.14608</a>：PEFT 全景，适合写“算法选型”对比表。</li>
+</ul>
+<h2 id="layer2">第 2 层：GRPO / RLVR（必读 3–4 篇 + 1 个工程教程）</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>论文 / 资源</th>
+<th>为什么读</th>
+<th>读哪节</th>
+<th style="text-align: right;">时间</th>
+<th>对应项目</th>
+<th>读完能回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shao et al., <em>DeepSeekMath</em> (2024), <a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a></td>
+<td>GRPO 的出处：去掉 critic、组内相对优势</td>
+<td>§4.1–4.2</td>
+<td style="text-align: right;">45 min</td>
+<td>9 GRPO</td>
+<td>为什么不用 value model 也能算优势</td>
+</tr>
+<tr>
+<td>DeepSeek-AI, <em>DeepSeek-R1</em> (2025), <a href="https://arxiv.org/abs/2501.12948">arXiv:2501.12948</a></td>
+<td>RLVR 的工程配方：规则奖励、R1-Zero、aha moment</td>
+<td>§2.1–2.3 + §3</td>
+<td style="text-align: right;">45 min</td>
+<td>9 GRPO</td>
+<td>规则奖励能做什么、什么时候会“训歪”</td>
+</tr>
+<tr>
+<td>Yu et al., <em>DAPO</em> (2025), <a href="https://arxiv.org/abs/2503.14476">arXiv:2503.14476</a></td>
+<td>动态采样、clip-higher、token-level loss；解释“全对/全错组无梯度”</td>
+<td>§3.1–3.4</td>
+<td style="text-align: right;">40 min</td>
+<td>9 GRPO</td>
+<td>零方差组为什么要过滤或重采样</td>
+</tr>
+<tr>
+<td>Liu et al., <em>Dr. GRPO</em> (2025), <a href="https://arxiv.org/abs/2503.20783">arXiv:2503.20783</a></td>
+<td>长度偏差与难度偏差；为什么不能无脑除以 std</td>
+<td>§2–3</td>
+<td style="text-align: right;">30 min</td>
+<td>9 GRPO、10 报告</td>
+<td>我们的奖励函数哪里可能“推长错误答案”</td>
+</tr>
+<tr>
+<td>工程教程（三选一）：TRL <code>GRPOTrainer</code> 文档 / Unsloth GRPO 指南 / <code>open-r1</code> / <code>TinyZero</code></td>
+<td>把公式落到代码；看最小可复现实验</td>
+<td>快速开始 + 一个 notebook</td>
+<td style="text-align: right;">60–90 min</td>
+<td>9 GRPO</td>
+<td>一次 GRPO step 的输入、输出、显存各是什么</td>
+</tr>
+</tbody>
+</table>
+<p><strong>可选（按需）</strong></p>
+<ul>
+<li>RLVR 综述 <a href="https://arxiv.org/abs/2507.04136">arXiv:2507.04136</a>：把“可验证奖励”的边界与失败模式串起来。</li>
+<li><em>RL for LLM Post-Training</em> 综述 <a href="https://arxiv.org/abs/2407.16216">arXiv:2407.16216</a>：PPO / DPO / GRPO 的关系与取舍。</li>
+<li>Lightman et al., <em>Let’s Verify Step by Step</em> (2023), <a href="https://arxiv.org/abs/2305.20050">arXiv:2305.20050</a>：过程奖励与结果奖励的差别；对应我们 <code>r_reason</code> 的讨论。</li>
+</ul>
+<h2 id="layer3">第 3 层：任务与应用（按需）</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>资源</th>
+<th>用途</th>
+<th>读完能回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jezek et al., <em>Deep learning-based defect detection of metal parts</em> (ICUMT 2021), <a href="https://doi.org/10.1109/ICUMT54235.2021.9631567">doi:10.1109/ICUMT54235.2021.9631567</a></td>
+<td>MPDD 数据集出处与任务背景</td>
+<td>六个类别、缺陷子类型、原始任务定义</td>
+</tr>
+<tr>
+<td>Qwen3-VL-4B-Instruct 模型卡 / Qwen 技术报告（以官方发布为准）</td>
+<td>基座能力、输入分辨率、视觉 token</td>
+<td>为什么 262144 像素是显存与分辨率的折中</td>
+</tr>
+<tr>
+<td>LLaVA (<a href="https://arxiv.org/abs/2304.08485">arXiv:2304.08485</a>)、LLaVA-Med (<a href="https://arxiv.org/abs/2306.00890">arXiv:2306.00890</a>)、Med-Flamingo (<a href="https://arxiv.org/abs/2307.15189">arXiv:2307.15189</a>)</td>
+<td>把 VQA 缺陷检测迁移到生物医学影像的参照</td>
+<td>“图像 + 问题 + 可验证答案”在医学影像怎么落地</td>
+</tr>
+<tr>
+<td>PatchCore (<a href="https://arxiv.org/abs/2106.08265">arXiv:2106.08265</a>)、MVTec AD (<a href="https://arxiv.org/abs/1901.07042">arXiv:1901.07042</a>)</td>
+<td>传统“分数型”异常检测与 VQA 的对比</td>
+<td>为什么“给分数”与“给诊断”是两种产品形态</td>
+</tr>
+</tbody>
+</table>
+<h2 id="工程教程媒介特色与可借鉴点">工程教程：媒介特色与可借鉴点</h2>
+<p>这一节不是必读论文，而是<strong>做法</strong>的来源。我们不做完整课程，只借四件事：一个 notebook 一个实验、结果先于理论、每步有产物、显式写算力。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>资源</th>
+<th>媒介特色</th>
+<th>我们可以借鉴什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unsloth GRPO 指南 / Colab notebooks</td>
+<td>一个 notebook 一个实验；低显存；直接展示训练前后输出；显式写 VRAM</td>
+<td>把“数据 → 训练 → 评估”拆成可独立运行的 notebook；每个实验标注显存与耗时；先给 before/after 样例</td>
+</tr>
+<tr>
+<td>TRL <code>GRPOTrainer</code> 文档、Alignment Handbook</td>
+<td>配置驱动、脚本化、可复现；训练与评估分离</td>
+<td>用 YAML / JSON 固定超参；训练、合并、评估各自一条命令；结果目录带 metadata</td>
+</tr>
+<tr>
+<td><code>open-r1</code></td>
+<td>分阶段流水线（蒸馏 → 纯 RL → SFT + RL）；每阶段有明确产物与 leaderboard</td>
+<td>用“阶段门”组织教程：每步有输入 / 输出 / 验收；结果表统一口径；失败可回退</td>
+</tr>
+<tr>
+<td><code>TinyZero</code></td>
+<td>极小代码库、单一任务、reward 曲线</td>
+<td>做一个“最小 GRPO 教学单元”（文本-only 或 20 题子集），先跑通机制再谈规模</td>
+</tr>
+<tr>
+<td>Karpathy nanoGPT / LLM101n</td>
+<td>从零构建、渐进式、边写边讲</td>
+<td>教程按“先跑通最小例子，再逐层加组件”组织；不一次讲完所有理论</td>
+</tr>
+<tr>
+<td>fast.ai</td>
+<td>先给能跑的结果，再拆原理（top-down）</td>
+<td>手册第 1 节先展示 93.98% 与三张图，再解释 LoRA / CoT；降低畏难</td>
+</tr>
+<tr>
+<td>3Blue1Brown / 可视化解释</td>
+<td>用一个动画讲清一个概念</td>
+<td>GRPO 页用“组内奖励 → 均值 → 优势”的条形图；比公式更易记</td>
+</tr>
+<tr>
+<td>DeepSeek-R1 论文 / 博客</td>
+<td>“aha moment”叙事 + reward 曲线 + 样例输出</td>
+<td>汇报开场用“基座误报 70 张正常图 → 微调后 2 张”的对比，而不是先讲公式</td>
+</tr>
+</tbody>
+</table>
+<div class="callout tip">
+<p><span class="callout-title">取舍</span></p>
+<p>我们只借四件事：<strong>一个 notebook 一个实验、结果先于理论、每步有产物、显式写算力。</strong> 不做完整课程，也不要求每个人把论文从头读到尾。</p>
+</div>
+<h2 id="阅读与项目的映射">阅读与项目的映射</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>项目步骤</th>
+<th>最该读</th>
+<th>读到什么程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 选题与评分对齐</td>
+<td>课程说明、第 0 层</td>
+<td>能复述 60% 线、提交物、Bonus</td>
+</tr>
+<tr>
+<td>1 环境 / 模型 / 数据</td>
+<td>Transformer 图解、LLaMA-Factory 快速开始</td>
+<td>能解释模型输入是什么</td>
+</tr>
+<tr>
+<td>2 数据理解与划分</td>
+<td>MPDD 论文、mask 可视化 notebook</td>
+<td>能说清 888 / 176 / 282 与 291</td>
+</tr>
+<tr>
+<td>3 VQA 构建</td>
+<td>LLaVA 系列（选读）、数据 schema</td>
+<td>能画出“图 + 问题 + 选项”的样本</td>
+</tr>
+<tr>
+<td>4 基线评估</td>
+<td>GPT-3 论文 §1–2</td>
+<td>能解释基座为什么只有 71.78</td>
+</tr>
+<tr>
+<td>5 SFT / LoRA 配置</td>
+<td>LoRA §1–4、QLoRA（选读）</td>
+<td>能解释 rank / alpha / target</td>
+</tr>
+<tr>
+<td>6 训练与日志</td>
+<td>LLaMA-Factory 文档、loss 曲线</td>
+<td>能判断 loss 是否正常</td>
+</tr>
+<tr>
+<td>7 CoT 变体</td>
+<td>InstructGPT §2–3、课程 CoT 段</td>
+<td>能解释三种答案格式的差别</td>
+</tr>
+<tr>
+<td>8 评估与错误分析</td>
+<td>本手册 §4–5</td>
+<td>能复算宏平均、解释 FP / FN</td>
+</tr>
+<tr>
+<td>9 GRPO 奖励 + best-of-G</td>
+<td>DeepSeekMath §4、R1 §2–3、DAPO §3、Dr. GRPO §2–3</td>
+<td>能写出一页奖励设计并指出刷分路径</td>
+</tr>
+<tr>
+<td>10 报告 / PPT / Demo</td>
+<td>全部</td>
+<td>能 3 分钟讲清方法与结果</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三问笔记模板可选不强制">“三问笔记”模板（可选，不强制）</h2>
+<p>如果有人愿意写，一页就够，放在 <code>team/notes/&lt;姓名&gt;-&lt;论文简称&gt;.md</code>：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># &lt;论文标题&gt; · 三问笔记</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>它解决什么问题？（一句话，不用术语）</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>方法核心是什么？（一张图或三行伪代码）</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>我们能用什么？（对应项目哪一步；不能用的地方也写）</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>不确定 / 待核对的段落：</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>...</span></code></pre></div>
+<div class="callout warn">
+<p><span class="callout-title">不要编造引用</span></p>
+<p>如果让 Agent 帮忙压缩论文，只给它标题、摘要或你实际读过的段落，并要求它把“没读到 / 不确定”的地方标出来。没有原文支撑的结论不要写进报告。</p>
+</div>
+<p class="small muted">
+阅读顺序建议：第 0 层 → LoRA 论文 → DeepSeekMath §4 → DAPO §3。其余按角色取用。
+</p>
+
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><strong>选题 4 · 多模态质检大模型微调</strong>　内部学习包　·　静态离线页面，不依赖 CDN。</p>
+    <p class="muted">所有数字来自 <code>deliverables/results/</code>、<code>deliverables/figures/</code> 与实验报告；未实测的内容在页内单独标注。构建脚本：<code>collab/build.py</code>。</p>
+  </div>
+</footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/interactive.js"></script>
+</body>
+</html>

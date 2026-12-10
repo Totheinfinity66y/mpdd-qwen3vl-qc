@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2 小时复现 · 多模态质检大模型微调</title>
+<meta name="description" content="选题 4：多模态质检大模型微调（Qwen3-VL-4B + LlamaFactory + MPDD）组内学习包。">
+<link rel="stylesheet" href="../assets/css/manual.css">
+</head>
+<body data-page="reproduce">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">MQ</span>
+      <span class="brand-text"><strong>多模态质检</strong><small>Qwen3-VL · MPDD · 学习包</small></span>
+    </a>
+    <nav class="site-nav" aria-label="主导航"><a class="nav-home" href="index.html" aria-label="首页">⌂</a><a class="nav-link" href="index.html">30 分钟速览</a><a class="nav-link" href="handbook.html">深读手册</a><a class="nav-link" href="reading.html">文献清单</a><a class="nav-link is-active" href="reproduce.html" aria-current="page">2 小时复现</a><a class="nav-link" href="grpo.html">GRPO Bonus</a><a class="nav-link" href="team.html">团队与提交</a></nav>
+    <div class="header-actions">
+      <button type="button" class="icon-button" id="theme-toggle" aria-label="切换深色模式" title="切换深色模式">◐</button>
+      <button type="button" class="icon-button" id="print-button" aria-label="打印本页" title="打印 / 存为 PDF">⎙</button>
+    </div>
+  </div>
+</header>
+<div class="page-shell">
+  <aside class="toc-panel" aria-label="本页目录">
+    <div class="toc-heading">本页目录</div>
+    <nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#小时复现" id="toc-小时复现">2 小时复现</a>
+<ul>
+<li><a href="#环境检查只读" id="toc-环境检查只读">0. 环境检查（只读）</a></li>
+<li><a href="#数据构建只读输入写新目录" id="toc-数据构建只读输入写新目录">1. 数据构建（只读输入，写新目录）</a></li>
+<li><a href="#步冒烟需要-gpu" id="toc-步冒烟需要-gpu">2. 5 步冒烟（需要 GPU）</a></li>
+<li><a href="#显存阶梯为什么是-262144" id="toc-显存阶梯为什么是-262144">3. 显存阶梯：为什么是 262144</a></li>
+<li><a href="#训练合并评估可选需要-gpu" id="toc-训练合并评估可选需要-gpu">4. 训练、合并、评估（可选，需要 GPU）</a>
+<ul>
+<li><a href="#正式训练约-2.53.5-小时-变体" id="toc-正式训练约-2.53.5-小时-变体">4.1 正式训练（约 2.5–3.5 小时 / 变体）</a></li>
+<li><a href="#合并" id="toc-合并">4.2 合并</a></li>
+<li><a href="#评估" id="toc-评估">4.3 评估</a></li>
+</ul></li>
+<li><a href="#从已保存回答复算无-gpu" id="toc-从已保存回答复算无-gpu">5. 从已保存回答复算（无 GPU）</a></li>
+<li><a href="#agent-提示词库" id="toc-agent-提示词库">6. Agent 提示词库</a></li>
+<li><a href="#可以直接发给组员的结果" id="toc-可以直接发给组员的结果">7. 可以直接发给组员的结果</a></li>
+</ul></li>
+</ul>
+</nav>
+  </aside>
+  <main id="main" class="content">
+<h1 id="小时复现">2 小时复现</h1>
+<p class="lead">
+这一页是操作页：环境检查 → 数据构建 → 5 步冒烟 → 训练 → 合并 → 评估。每一步都写清“命令 / 预期 / 失败排查”。没有 GPU 的人也能完成只读检查、评估复算和结果解读；训练步骤标为“可选”。
+</p>
+<div class="callout note">
+<p><span class="callout-title">先选你的路线</span></p>
+<ul>
+<li><strong>只验证结果（30–40 min，CPU 可做）</strong>：第 0 步环境只读检查 → 读 <code>results/*/accuracy.csv</code> → 用第 5 步的复算命令核对宏平均。</li>
+<li><strong>跑通评估（60–90 min，需要 GPU）</strong>：第 0–2 步 → 用已有合并模型跑 20 题评估。</li>
+<li><strong>从零训练（半天以上，需要 16 GB GPU）</strong>：第 0–4 步全做。训练约 2.5 小时/变体，建议只挑 <code>direct</code> 一个变体。</li>
+</ul>
+</div>
+<h2 id="环境检查只读">0. 环境检查（只读）</h2>
+<p>在 PowerShell 里先设三个变量。路径按自己的机器改；下面用占位符，避免把本机用户名写进文档。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$P</span>  <span class="op">=</span> <span class="st">&#39;&lt;项目根目录&gt;&#39;</span>                          <span class="co"># 含 work/ 与 deliverables/</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">$W</span>  <span class="op">=</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">\work&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">$PY</span> <span class="op">=</span> <span class="st">&#39;&lt;conda 环境 qwen3vl&gt;\python.exe&#39;</span>       <span class="co"># 训练/评估环境</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">$SJ</span>  <span class="op">=</span> <span class="st">&#39;&lt;conda 环境 sjtu&gt;\python.exe&#39;</span>         <span class="co"># 构建手册与只读脚本</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="va">$CLI</span> <span class="op">=</span> <span class="st">&#39;&lt;conda 环境 qwen3vl&gt;\Scripts\llamafactory-cli.exe&#39;</span></span></code></pre></div>
+<p>核对解释器与依赖：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>c <span class="st">&quot;import torch, transformers, peft, accelerate; print(torch.__version__, transformers.__version__, peft.__version__, accelerate.__version__)&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>c <span class="st">&quot;import torch; p=torch.cuda.get_device_properties(0); print(torch.cuda.get_device_name(0), round(p.total_memory/2**30, 1), &#39;GiB&#39;)&quot;</span></span></code></pre></div>
+<p><strong>预期</strong>：<code>2.11.0+cu126</code>、<code>5.2.0</code>、<code>0.18.1</code>、<code>1.11.0</code>；显卡为 RTX 3080 Ti Laptop，约 15.9 GiB。若 <code>torch.cuda.is_available()</code> 为 False，先修驱动 / CUDA，不要继续。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>失败现象</th>
+<th>可能原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModuleNotFoundError: peft</code></td>
+<td>用了 base 环境</td>
+<td>确认 <code>$PY</code> 指向 <code>qwen3vl</code>，不要 <code>python</code> 直接跑</td>
+</tr>
+<tr>
+<td>TensorBoard 初始化报 protobuf 版本</td>
+<td>课程版 LlamaFactory 依赖</td>
+<td><code>pip install "protobuf&gt;=6.33.6,&lt;7"</code></td>
+</tr>
+<tr>
+<td><code>torch.cuda.is_available() == False</code></td>
+<td>驱动 / CUDA 12.6 运行库</td>
+<td>先修环境，不要带病训练</td>
+</tr>
+</tbody>
+</table>
+<h2 id="数据构建只读输入写新目录">1. 数据构建（只读输入，写新目录）</h2>
+<p>数据来源与 SHA-256 见 <code>deliverables/README.md</code>。三个脚本都<strong>拒绝覆盖已有目标目录</strong>，这是刻意的。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 解压到全新目录</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I <span class="st">&quot;</span><span class="va">$W</span><span class="st">\setup\extract_mpdd.py&quot;</span> <span class="st">&#39;&lt;mpdd.zip 的绝对路径&gt;&#39;</span> <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-source&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 划分 + VQA + 三种 SFT 数据</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I <span class="st">&quot;</span><span class="va">$W</span><span class="st">\tools\build_mpdd.py&quot;</span> <span class="op">--</span>data-root <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-source\mpdd&quot;</span> <span class="op">--</span>output-dir <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-prepared&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) 训练参考图另存 512 像素副本</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I <span class="st">&quot;</span><span class="va">$W</span><span class="st">\setup\resize_references.py&quot;</span> <span class="op">--</span>dataset <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-prepared&quot;</span> <span class="op">--</span>output <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-prepared512&quot;</span></span></code></pre></div>
+<p><strong>预期</strong>：<code>new-prepared512/</code> 含 <code>dataset_info.json</code>、三个 <code>mpdd_sft_*.json</code>、<code>mpdd_test_holdout.json</code>、<code>mpdd_test_full.json</code>、<code>splits.json</code>。每种格式 1,389 条；留出 291 题；888 / 176 / 282 的类别统计与手册一致。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>失败现象</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FileExistsError</code></td>
+<td>换一个全新的 <code>new-*</code> 目录名；不要删旧结果</td>
+</tr>
+<tr>
+<td>zip SHA-256 不符</td>
+<td>重新下载，核对 <code>deliverables/README.md</code> 里的完整值</td>
+</tr>
+<tr>
+<td>JSON 路径是绝对路径</td>
+<td>正常；分享前必须脱敏，见文末</td>
+</tr>
+</tbody>
+</table>
+<h2 id="步冒烟需要-gpu">2. 5 步冒烟（需要 GPU）</h2>
+<p>先生成 9 份 YAML（3 变体 × smoke / train / export），每个 <code>run-id</code> 只能生成一次：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I <span class="st">&quot;</span><span class="va">$W</span><span class="st">\training\configs.py&quot;</span> generate <span class="op">--</span>run-id experiment19 <span class="op">--</span>dataset-dir <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-prepared512&quot;</span> <span class="op">--</span>image-max-pixels <span class="dv">262144</span></span></code></pre></div>
+<p><strong>预期</strong>：<code>work/runs/experiment19/configs/</code> 下有 <code>smoke_*.yaml</code>、<code>train_*.yaml</code>、<code>export_*.yaml</code> 各 3 份。检查生成的 YAML：<code>image_max_pixels: 262144</code>、<code>lora_target: all</code>、<code>freeze_vision_tower: true</code>、<code>overwrite_output_dir: false</code>。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$CLI</span> train <span class="st">&quot;</span><span class="va">$W</span><span class="st">\runs\experiment19\configs\smoke_direct.yaml&quot;</span></span></code></pre></div>
+<p><strong>预期</strong>：5 步结束，loss 有限（不是 NaN），无 OOM；整卡峰值约 14.6 GB。先跑 <code>smoke_direct</code>，再按需跑另外两个。</p>
+<h2 id="显存阶梯为什么是-262144">3. 显存阶梯：为什么是 262144</h2>
+<div id="vram-tool" class="tool">
+<div class="tool-head">
+<h3>
+按 image_max_pixels 看显存
+</h3>
+<span class="tool-note">16 GB 卡 · 两个实测点</span>
+</div>
+<div class="tool-body">
+<div class="controls">
+<div class="control">
+<label for="vram-pixels">image_max_pixels：<span id="vram-pixels-value" class="range-value">262144 px</span></label><input type="range" id="vram-pixels" min="131072" max="600000" step="1024" value="262144">
+</div>
+</div>
+<div class="readout">
+<div class="cell">
+<span class="k">整卡峰值 / MiB</span><span id="vram-total" class="v">—</span>
+</div>
+<div class="cell">
+<span class="k">PyTorch 分配峰值</span><span id="vram-alloc" class="v">—</span>
+</div>
+<div class="cell">
+<span class="k">PyTorch 保留峰值</span><span id="vram-reserved" class="v">—</span>
+</div>
+<div class="cell">
+<span class="k">剩余 / MiB</span><span id="vram-headroom" class="v">—</span>
+</div>
+</div>
+<p class="status-line" id="vram-status">
+—
+</p>
+<p class="small muted">
+只有 262144 与 501760 两个点是实测；滑到其他位置是线性插值，仅用于理解趋势，不是测量结果。
+</p>
+</div>
+</div>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;"><code>image_max_pixels</code></th>
+<th style="text-align: right;">整卡峰值</th>
+<th style="text-align: right;">PyTorch 分配峰值</th>
+<th style="text-align: right;">PyTorch 保留峰值</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">501760</td>
+<td style="text-align: right;">16027 MiB</td>
+<td style="text-align: right;">11143 MiB</td>
+<td style="text-align: right;">15438 MiB</td>
+<td>超过 15 GiB 计划线</td>
+</tr>
+<tr>
+<td style="text-align: right;">262144</td>
+<td style="text-align: right;">14627 MiB</td>
+<td style="text-align: right;">10687 MiB</td>
+<td style="text-align: right;">14038 MiB</td>
+<td>留约 1.7 GB，正式采用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么整卡读数比 PyTorch 分配峰值高约 4 GB？</strong> Windows 缓存分配器会预留显存；<code>expandable_segments</code> 与 <code>garbage_collection_threshold</code> 在本机都没有改变峰值。报告同时给两个口径，不要只挑好看的那个。</p>
+<h2 id="训练合并评估可选需要-gpu">4. 训练、合并、评估（可选，需要 GPU）</h2>
+<h3 id="正式训练约-2.53.5-小时-变体">4.1 正式训练（约 2.5–3.5 小时 / 变体）</h3>
+<p>长任务不要直接挂在当前终端：用 <code>detach.py</code> 脱离进程，用 <code>keep_awake.py</code> 防止 Modern Standby。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I <span class="st">&quot;</span><span class="va">$W</span><span class="st">\training\detach.py&quot;</span> <span class="op">--</span>log <span class="st">&quot;</span><span class="va">$W</span><span class="st">\runs\experiment19\logs\detach_direct.log&quot;</span> <span class="op">--</span> `</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">$CLI</span> train <span class="st">&quot;</span><span class="va">$W</span><span class="st">\runs\experiment19\configs\train_direct.yaml&quot;</span></span></code></pre></div>
+<p><strong>预期</strong>：522 步；<code>trainer_log.jsonl</code> 里 loss 从约 5.9 降到末段约 0.01；整卡峰值 14.6–16.2 GB。三个变体只差 <code>dataset</code>。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>失败现象</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>90 步左右进程消失</td>
+<td>被会话时限或睡眠中断；用 <code>detach.py</code> + <code>keep_awake.py</code> 重跑新 run-id</td>
+</tr>
+<tr>
+<td>OOM</td>
+<td>确认 <code>image_max_pixels</code> 是 262144；不要与 501760 混用</td>
+</tr>
+<tr>
+<td>loss 变 NaN</td>
+<td>检查 bf16、学习率 1e-4、数据路径；先用 smoke 复现</td>
+</tr>
+</tbody>
+</table>
+<h3 id="合并">4.2 合并</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$CLI</span> export <span class="st">&quot;</span><span class="va">$W</span><span class="st">\runs\experiment19\configs\export_direct.yaml&quot;</span></span></code></pre></div>
+<p><strong>预期</strong>：<code>runs/experiment19/merged/direct/</code> 有完整权重与 tokenizer。课程原评估脚本不能直接加载 LoRA adapter，必须先合并。</p>
+<h3 id="评估">4.3 评估</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">&amp;</span> <span class="va">$PY</span> <span class="op">-</span>I <span class="st">&quot;</span><span class="va">$W</span><span class="st">\eval\eval_mpdd.py&quot;</span> `</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>model-path <span class="st">&quot;</span><span class="va">$W</span><span class="st">\runs\experiment19\merged\direct&quot;</span> `</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>data-path <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-source\mpdd&quot;</span> `</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>json-path <span class="st">&quot;</span><span class="va">$W</span><span class="st">\data\new-prepared512\mpdd_test_holdout.json&quot;</span> `</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>prompt-style direct <span class="op">--</span>max-pixels <span class="dv">262144</span> <span class="op">--</span>similar-template `</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>output-dir <span class="st">&quot;</span><span class="va">$P</span><span class="st">\deliverables\results\my-ft-direct-direct&quot;</span></span></code></pre></div>
+<p><strong>预期</strong>：291 条 <code>answers.json</code>、<code>accuracy.csv</code>、<code>metadata.json</code>；<code>training_overlap_count: 0</code>。<code>--prompt-style reasoning</code> 需加 <code>--max-new-tokens 256</code>。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>失败现象</th>
+<th>排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FileExistsError</code></td>
+<td><code>--output-dir</code> 必须是新目录</td>
+</tr>
+<tr>
+<td>中断后重跑</td>
+<td>加 <code>--resume</code>；会校验提示、像素、模型与 JSON 校验和</td>
+</tr>
+<tr>
+<td>数字对不上</td>
+<td><code>--max-pixels</code> 必须与训练的 <code>image_max_pixels</code> 一致（262144）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="从已保存回答复算无-gpu">5. 从已保存回答复算（无 GPU）</h2>
+<p>不想重跑模型，也可以从 <code>answers.json</code> 核对。下面这段只读、只用标准库：</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json, collections</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> Path(<span class="st">&#39;deliverables/results/ft-direct-direct&#39;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> json.loads((run <span class="op">/</span> <span class="st">&#39;answers.json&#39;</span>).read_text(encoding<span class="op">=</span><span class="st">&#39;utf-8&#39;</span>))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>by_class <span class="op">=</span> collections.defaultdict(<span class="kw">lambda</span>: {<span class="st">&#39;normal&#39;</span>: [<span class="dv">0</span>, <span class="dv">0</span>], <span class="st">&#39;abnormal&#39;</span>: [<span class="dv">0</span>, <span class="dv">0</span>]})</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> rows:</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    key <span class="op">=</span> <span class="st">&#39;normal&#39;</span> <span class="cf">if</span> r[<span class="st">&#39;normal&#39;</span>] <span class="cf">else</span> <span class="st">&#39;abnormal&#39;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    by_class[r[<span class="st">&#39;class&#39;</span>]][key][<span class="dv">1</span>] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    by_class[r[<span class="st">&#39;class&#39;</span>]][key][<span class="dv">0</span>] <span class="op">+=</span> <span class="bu">int</span>(r[<span class="st">&#39;gpt_answer&#39;</span>] <span class="op">==</span> r[<span class="st">&#39;correct_answer&#39;</span>])</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> []</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cls, d <span class="kw">in</span> by_class.items():</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    normal <span class="op">=</span> d[<span class="st">&#39;normal&#39;</span>][<span class="dv">0</span>] <span class="op">/</span> d[<span class="st">&#39;normal&#39;</span>][<span class="dv">1</span>]</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    abnormal <span class="op">=</span> d[<span class="st">&#39;abnormal&#39;</span>][<span class="dv">0</span>] <span class="op">/</span> d[<span class="st">&#39;abnormal&#39;</span>][<span class="dv">1</span>]</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    scores.append((normal <span class="op">+</span> abnormal) <span class="op">/</span> <span class="dv">2</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>cls<span class="sc">:14s}</span><span class="ss"> normal=</span><span class="sc">{</span>normal<span class="op">*</span><span class="dv">100</span><span class="sc">:5.1f}</span><span class="ss"> abnormal=</span><span class="sc">{</span>abnormal<span class="op">*</span><span class="dv">100</span><span class="sc">:5.1f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&#39;macro:&#39;</span>, <span class="bu">round</span>(<span class="bu">sum</span>(scores) <span class="op">/</span> <span class="bu">len</span>(scores) <span class="op">*</span> <span class="dv">100</span>, <span class="dv">2</span>))</span></code></pre></div>
+<p><strong>预期</strong>：<code>ft-direct-direct</code> 输出 <code>macro: 93.98</code>；<code>base-direct-262k</code> 输出 <code>71.78</code>。若不同，先检查是不是拿错了结果目录。</p>
+<h2 id="agent-提示词库">6. Agent 提示词库</h2>
+<p>适合交给 Agent 的是<strong>机械、可核对、不改文件</strong>的任务。每个模板都带：角色 / 输入 / 约束 / 输出格式 / 验证方法。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>任务</th>
+<th>为什么适合 Agent</th>
+<th>提示词要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文献三问笔记</td>
+<td>结构化压缩、统一格式</td>
+<td>输入标题 / 摘要 / 你读过的段落；输出“问题 / 方法 / 可用点 / 不确定处”；禁止编造引用</td>
+</tr>
+<tr>
+<td>数据审计</td>
+<td>机械检查字段、路径、标签、重复</td>
+<td>只读；输出问题清单 + 修复建议；不改文件</td>
+</tr>
+<tr>
+<td>配置生成 / OOM 诊断</td>
+<td>组合约束多、需要解释</td>
+<td>给 GPU / 模型 / 数据规模；输出 3 档配置 + 预估显存 + 风险</td>
+</tr>
+<tr>
+<td>日志分析</td>
+<td>长 JSONL、找异常步</td>
+<td>解析 <code>trainer_log.jsonl</code>；输出 loss 摘要、异常步、峰值；不改训练</td>
+</tr>
+<tr>
+<td>奖励函数评审</td>
+<td>找可刷分路径</td>
+<td>给出 reward 代码 + 任务标签；列出 hack 路径与反例</td>
+</tr>
+<tr>
+<td>报告 / PPT 草稿</td>
+<td>把表格转叙事</td>
+<td>只允许用给定数字；逐条标注来源；生成后人工核对</td>
+</tr>
+<tr>
+<td>复现评审</td>
+<td>对照 README 查路径 / 参数</td>
+<td>只读运行 <code>--help</code>；输出“命令-预期-实际”表</td>
+</tr>
+</tbody>
+</table>
+<details class="qa">
+<summary>
+示例：复现评审提示词（可直接复制）
+</summary>
+<div class="qa-body">
+<pre class="text"><code>角色：你是实验复现审阅者，只读，不修改文件。
+输入：README 命令、当前目录、Python/GPU 版本。
+任务：逐条核对命令的路径、参数、输出目录是否存在；标出会覆盖或会 OOM 的步骤。
+输出：Markdown 表格（命令 | 预期 | 实际 | 风险 | 建议）。
+验证：每条“实际”必须来自你实际执行的只读命令；没有执行的写“未执行”。</code></pre>
+</div>
+</details>
+<details class="qa">
+<summary>
+示例：奖励函数评审提示词
+</summary>
+<div class="qa-body">
+<pre class="text"><code>角色：你是强化学习奖励函数审阅者，只读。
+输入：reward 函数代码、题目选项、标签定义、当前模型准确率。
+任务：列出模型可以不看图的刷分路径；指出零方差组、长度偏差、格式误判的具体位置。
+输出：按严重度排序的风险表（风险 | 触发方式 | 反例 | 建议）。
+约束：不评价“GRPO 是否可行”这种无法从代码判断的结论；不确定的标“待核对”。</code></pre>
+</div>
+</details>
+<h2 id="可以直接发给组员的结果">7. 可以直接发给组员的结果</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>资产</th>
+<th>位置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型 / adapter</td>
+<td>本机 <code>work/runs/experiment18/merged/</code></td>
+<td>权重大，不进 Git；提供 SHA-256 与复现命令</td>
+</tr>
+<tr>
+<td>逐题结果</td>
+<td><code>deliverables/results/*/answers.json</code>、<code>accuracy.csv</code>、<code>metadata.json</code></td>
+<td>8 组主评估 + 1 组基座留档</td>
+</tr>
+<tr>
+<td>图表</td>
+<td><code>deliverables/figures/</code></td>
+<td>loss 曲线、准确率矩阵、逐类柱状图</td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>deliverables/logs/</code></td>
+<td>训练 / 合并日志、<code>trainer_log.jsonl</code>、显存采样</td>
+</tr>
+<tr>
+<td>数据</td>
+<td><code>deliverables/vqa_v2/*.json</code></td>
+<td>1,389 条 / 格式，291 题留出；图片是本机绝对路径</td>
+</tr>
+<tr>
+<td>Demo</td>
+<td>本手册 + 3 张图</td>
+<td>3 分钟讲清“基座 vs 微调”的对照</td>
+</tr>
+</tbody>
+</table>
+<div class="callout warn">
+<p><span class="callout-title">分享前必须脱敏</span></p>
+<p><code>vqa_v2/*.json</code> 与 <code>answers.json</code> 里的 <code>images</code>、<code>templates</code> 是本机绝对路径，可能含学号 / 姓名。公开到 GitHub 前：</p>
+<ul>
+<li>删除 <code>templates</code> 字段，或改成相对路径；</li>
+<li>只保留 10–20 题样例，不要整份题库；</li>
+<li>扫描学号、姓名、盘符绝对路径、用户目录路径、token / cookie。</li>
+</ul>
+<p><code>collab/build.py</code> 会在构建时扫描生成物；发现这些字符串会直接失败。</p>
+</div>
+<p class="small muted">
+下一步：<a href="grpo.html">GRPO Bonus</a>，或回 <a href="handbook.html">深读手册</a> 对照结果。
+</p>
+
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p><strong>选题 4 · 多模态质检大模型微调</strong>　内部学习包　·　静态离线页面，不依赖 CDN。</p>
+    <p class="muted">所有数字来自 <code>deliverables/results/</code>、<code>deliverables/figures/</code> 与实验报告；未实测的内容在页内单独标注。构建脚本：<code>collab/build.py</code>。</p>
+  </div>
+</footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/interactive.js"></script>
+</body>
+</html>
