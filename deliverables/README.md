@@ -22,7 +22,8 @@
 ```
 deliverables/
 ├── summary.csv                 # 9 个设置的宏平均
-├── figures/                    # 3 张结果图
+├── figures/                    # 3 张结果图（含 loss_curves.png）
+├── logs/                       # 训练/合并日志、loss、GPU 采样、trainer_state 与单变体 loss 图
 └── results/<setting>/
     ├── accuracy.csv            # 六类正常/异常准确率、宏平均
     ├── accuracy_with_strict.csv# 仅 base-direct 有
@@ -38,6 +39,7 @@ deliverables/
 - 逐题记录含 `response`、`gpt_answer`、`correct_answer`、`format_valid`，可直接重算宏平均或做 FP/FN 分析。
 - 8 组主评估的训练/留出重叠数均为 0（见 `metadata.json` 的 `training_overlap_count`）。
 - 图 `accuracy_matrix.png` 为 8 组宏平均；`loss_curves.png` 为三种训练格式；`per_class_direct.png` 为直接答案变体逐类结果。
+- 训练日志的文件说明、loss 汇总与脱敏方式见 [`logs/README.md`](logs/README.md)；数据构建、配置生成、评估与绘图脚本见 [`../scripts/`](../scripts/)。
 
 ## 诚实边界
 

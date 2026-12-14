@@ -58,8 +58,10 @@
 
 501,760 超过计划的 15 GiB 线，正式训练与评估统一采用 262,144。交互式阶梯见 [`collab/dist/reproduce.html`](../collab/dist/reproduce.html)。
 
+训练日志、loss 记录与 GPU 采样见 [`deliverables/logs/`](../deliverables/logs/README.md)；数据构建、配置生成、评估与绘图脚本见 [`scripts/`](../scripts/README.md)。
+
 ## 不在本仓库
 
 - 基座与合并后的模型权重（单个变体约 8.8 GB）。
 - MPDD 原始图像、mask、512 px 参考图（约 1.8 GB）。
-- 本机训练日志与绝对路径。
+- 本机未脱敏日志与绝对路径（仓库内的训练日志已将项目绝对路径替换为 `<PROJECT_ROOT>/`）。

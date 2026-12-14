@@ -26,9 +26,10 @@
 | 路径 | 内容 |
 |---|---|
 | [`collab/`](collab/) | 6 页离线手册（`dist/index.html`）、共享 CSS/JS、3 份 marimo 教程与 GRPO 奖励工作纸 |
-| [`deliverables/`](deliverables/) | 9 组评估的 `accuracy.csv`、逐题 `answers.json`、`metadata.json`、3 张图 |
+| [`deliverables/`](deliverables/) | 9 组评估的 `accuracy.csv`、逐题 `answers.json`、`metadata.json`、3 张图，以及 [`logs/`](deliverables/logs/) 训练日志与 loss |
 | [`data/`](data/) | MPDD 训练标注、划分、291 题留出题库、12 张样例图；数据卡见 [`data/README.md`](data/README.md) |
 | [`configs/`](configs/) | 三种 LoRA 训练 YAML、实际 adapter 配置、模型结构配置 |
+| [`scripts/`](scripts/) | 数据构建与划分、训练/合并配置生成、评估、重算与绘图脚本 |
 | [`docs/`](docs/) | [实验报告](docs/report.md)、[模型架构与训练设置](docs/architecture.md) |
 
 ## 快速开始
@@ -71,7 +72,9 @@ processor = AutoProcessor.from_pretrained(base_id, revision=revision)
 
 - **训练标注**：`data/sft/` 三种答案格式各 1,389 条，路径使用 `mpdd/` 与 `references512/` 相对前缀。
 - **获取原图**：MPDD（`xcyao00/MMR-AD`，`mpdd.zip`，SHA-256 `017f808398011a01bd9c559cda9f3d9d572e270b210512b48f1f062cd02a7b8c`）。
-- **未发布**：MPDD 原始图像/mask/参考图（约 1.8 GB）、合并权重（每个约 8.8 GB）、训练日志。
+- **未发布**：MPDD 原始图像/mask/参考图（约 1.8 GB）、合并权重（每个约 8.8 GB）。
+- **训练日志与 loss**：[`deliverables/logs/`](deliverables/logs/) 含三个变体的训练与合并日志、`trainer_log_*.jsonl`（每 5 步 loss/lr）、`trainer_state_*.json`、`train_results_*.json`、GPU 采样 CSV 与 `training_loss_*.png`；汇总见 [`deliverables/logs/README.md`](deliverables/logs/README.md)，loss 曲线见 [`deliverables/figures/loss_curves.png`](deliverables/figures/loss_curves.png)。训练日志中的本机绝对路径已替换为 `<PROJECT_ROOT>/`。
+- **方法相关**：实验报告与方法见 [`docs/`](docs/)，实现脚本见 [`scripts/`](scripts/)。
 - **LoRA adapter**：[Release lora-v1.0](https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/tag/lora-v1.0) 发布三个最终 adapter：`lora-direct.zip`（`direct`）、`lora-cot_generic.zip`（`cot_generic`）、`lora-cot_prior.zip`（`cot_prior`），每个约 132 MB 权重；校验和见同一 Release 的 [`SHA256SUMS.txt`](https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/download/lora-v1.0/SHA256SUMS.txt)。
 - **样例**：`data/samples/` 含 6 类 × 正常/异常共 12 张图与标注清单。
 

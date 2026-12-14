@@ -22,4 +22,6 @@
 ## 未包含
 
 - `adapter_model.safetensors`（每个约 132 MB）与合并权重（每个约 8.8 GB）。
-- 训练日志、checkpoint、tensorboard。
+- checkpoint、tensorboard。
+
+训练日志与 loss 位于 [`deliverables/logs/`](../deliverables/logs/README.md)；配置生成与运行脚本见 [`scripts/configs.py`](../scripts/configs.py)。
