@@ -2,7 +2,7 @@
 
 在单卡 16 GB 笔记本上，用 **Qwen3-VL-4B-Instruct + LoRA SFT** 把通用多模态模型微调成工业缺陷 VQA 质检助手。数据为 MPDD 六类金属件，留出集 291 张，六类均衡准确率最高 **93.98%**（基座 71.78%）。
 
-本仓库同时包含**实验结果、模型架构/训练配置、训练标注与划分、12 张样例图、6 页离线手册与 3 份 marimo 教程**。模型权重与 MPDD 原始图像因体积和再分发许可不在此仓库。
+本仓库同时包含**实验结果、模型架构/训练配置、训练标注与划分、12 张样例图、6 页离线手册与 3 份 marimo 教程**。LoRA adapter 权重已在 [Release lora-v1.0](https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/tag/lora-v1.0) 发布；MPDD 原始图像与合并后的完整模型权重因体积和再分发许可不在此仓库。
 
 ![准确率矩阵](deliverables/figures/accuracy_matrix.png)
 
@@ -47,11 +47,32 @@ collab/dist/index.html
 
 手册是纯静态 HTML，`file://` 下可用；WASM 教程首次打开需要联网加载 Pyodide。
 
+## 加载 LoRA
+
+从 [Release lora-v1.0](https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/tag/lora-v1.0) 下载并解压对应变体的压缩包（`lora-direct.zip`、`lora-cot_generic.zip`、`lora-cot_prior.zip`），然后用 `peft` 加载到基座上：
+
+```python
+import torch
+from peft import PeftModel
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
+base_id = "Qwen/Qwen3-VL-4B-Instruct"
+revision = "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+base = AutoModelForImageTextToText.from_pretrained(
+    base_id, revision=revision, dtype=torch.bfloat16, device_map="auto"
+)
+model = PeftModel.from_pretrained(base, "lora-direct")
+processor = AutoProcessor.from_pretrained(base_id, revision=revision)
+```
+
+`adapter_config.json` 中的 `base_model_name_or_path` 已改写为 `Qwen/Qwen3-VL-4B-Instruct`。课程评估脚本不能直接加载 LoRA adapter，需要先用 `llamafactory-cli export` 合并为完整模型，步骤见 `collab/dist/reproduce.html` 的“合并”一节。
+
 ## 数据与权重
 
 - **训练标注**：`data/sft/` 三种答案格式各 1,389 条，路径使用 `mpdd/` 与 `references512/` 相对前缀。
 - **获取原图**：MPDD（`xcyao00/MMR-AD`，`mpdd.zip`，SHA-256 `017f808398011a01bd9c559cda9f3d9d572e270b210512b48f1f062cd02a7b8c`）。
-- **未发布**：MPDD 原始图像/mask/参考图（约 1.8 GB）、LoRA adapter（每个约 132 MB）、合并权重（每个约 8.8 GB）、训练日志。
+- **未发布**：MPDD 原始图像/mask/参考图（约 1.8 GB）、合并权重（每个约 8.8 GB）、训练日志。
+- **LoRA adapter**：[Release lora-v1.0](https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/tag/lora-v1.0) 发布三个最终 adapter：`lora-direct.zip`（`direct`）、`lora-cot_generic.zip`（`cot_generic`）、`lora-cot_prior.zip`（`cot_prior`），每个约 132 MB 权重；校验和见同一 Release 的 [`SHA256SUMS.txt`](https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/download/lora-v1.0/SHA256SUMS.txt)。
 - **样例**：`data/samples/` 含 6 类 × 正常/异常共 12 张图与标注清单。
 
 ## 方法与诚实边界
