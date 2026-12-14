@@ -136,4 +136,4 @@ loss 曲线见下图。三种变体都在数十步内快速降到 1 以下，之
 - 结果：`deliverables/results/<setting>/` 含 `accuracy.csv`、逐题 `answers.json` 与 `metadata.json`；`deliverables/summary.csv` 为宏平均汇总。
 - 原始图像与训练脚本未随公开版发布；按数据卡获取 MPDD 后，将 `data/sft/*.json` 中的 `mpdd/`、`references512/` 前缀替换为本地路径即可复现。
 
-交付物：本报告、`deliverables/figures/`、`deliverables/results/`（9 个评估目录，含逐题回答）、`collab/`（6 页手册 + 3 份教程）。
+交付物：本报告、`deliverables/figures/`、`deliverables/results/`（9 个评估目录，含逐题回答）、`collab/`（6 页手册 + 3 份教程）。面向研究者与工程师的 6 篇方法学说明见 [`collab/methodology/README.md`](../collab/methodology/README.md)。

@@ -1,0 +1,1040 @@
+{
+  "dimensions_in_out": {
+    "q_proj": [
+      2560,
+      4096
+    ],
+    "k_proj": [
+      2560,
+      1024
+    ],
+    "v_proj": [
+      2560,
+      1024
+    ],
+    "o_proj": [
+      4096,
+      2560
+    ],
+    "gate_proj": [
+      2560,
+      9728
+    ],
+    "up_proj": [
+      2560,
+      9728
+    ],
+    "down_proj": [
+      9728,
+      2560
+    ]
+  },
+  "pair_counts": {
+    "q_proj": 106496,
+    "k_proj": 57344,
+    "v_proj": 57344,
+    "o_proj": 106496,
+    "gate_proj": 196608,
+    "up_proj": 196608,
+    "down_proj": 196608
+  },
+  "per_layer": 917504,
+  "adapter_header_count": 33030144,
+  "adapter_tensor_count": 504,
+  "adapter_module_families": [
+    "down_proj",
+    "gate_proj",
+    "k_proj",
+    "o_proj",
+    "q_proj",
+    "up_proj",
+    "v_proj"
+  ],
+  "adapter_visual_keys": [],
+  "base_header_parameter_count": 4437815808,
+  "base_merged_keys_and_shapes_equal": true,
+  "base_tensor_count": 713,
+  "merged_tensor_count": 713,
+  "trainable_percentage": 0.7387895793015237,
+  "logs": {
+    "direct": {
+      "loss_rows": 104,
+      "selected": [
+        {
+          "current_steps": 5,
+          "loss": 5.8884521484375,
+          "epoch": 0.028797696184305256
+        },
+        {
+          "current_steps": 50,
+          "loss": 0.08699306845664978,
+          "epoch": 0.28797696184305255
+        },
+        {
+          "current_steps": 100,
+          "loss": 0.07575308084487915,
+          "epoch": 0.5759539236861051
+        },
+        {
+          "current_steps": 175,
+          "loss": 0.08666890263557434,
+          "epoch": 1.005759539236861
+        },
+        {
+          "current_steps": 350,
+          "loss": 0.02565027177333832,
+          "epoch": 2.011519078473722
+        },
+        {
+          "current_steps": 520,
+          "loss": 0.012563152611255646,
+          "epoch": 2.990640748740101
+        }
+      ],
+      "last": {
+        "current_steps": 522,
+        "total_steps": 522,
+        "epoch": 3.0,
+        "percentage": 100.0,
+        "elapsed_time": "2:31:11",
+        "remaining_time": "0:00:00"
+      },
+      "results": {
+        "epoch": 3.0,
+        "total_flos": 8.037523619463168e+16,
+        "train_loss": 0.19724315649497953,
+        "train_runtime": 9071.3898,
+        "train_samples_per_second": 0.459,
+        "train_steps_per_second": 0.058
+      },
+      "sampled_max_gpu_mib": 14627
+    },
+    "cot_generic": {
+      "loss_rows": 104,
+      "selected": [
+        {
+          "current_steps": 5,
+          "loss": 4.591007995605469,
+          "epoch": 0.028797696184305256
+        },
+        {
+          "current_steps": 50,
+          "loss": 0.10117658376693725,
+          "epoch": 0.28797696184305255
+        },
+        {
+          "current_steps": 100,
+          "loss": 0.04979915916919708,
+          "epoch": 0.5759539236861051
+        },
+        {
+          "current_steps": 175,
+          "loss": 0.040338510274887086,
+          "epoch": 1.005759539236861
+        },
+        {
+          "current_steps": 350,
+          "loss": 0.018581734597682954,
+          "epoch": 2.011519078473722
+        },
+        {
+          "current_steps": 520,
+          "loss": 0.010590377449989318,
+          "epoch": 2.990640748740101
+        }
+      ],
+      "last": {
+        "current_steps": 522,
+        "total_steps": 522,
+        "epoch": 3.0,
+        "percentage": 100.0,
+        "elapsed_time": "3:38:10",
+        "remaining_time": "0:00:00"
+      },
+      "results": {
+        "epoch": 3.0,
+        "total_flos": 8.339650384372531e+16,
+        "train_loss": 0.19475627182429778,
+        "train_runtime": 13090.1931,
+        "train_samples_per_second": 0.318,
+        "train_steps_per_second": 0.04
+      },
+      "sampled_max_gpu_mib": 15237
+    },
+    "cot_prior": {
+      "loss_rows": 104,
+      "selected": [
+        {
+          "current_steps": 5,
+          "loss": 4.485876846313476,
+          "epoch": 0.028797696184305256
+        },
+        {
+          "current_steps": 50,
+          "loss": 0.15003645420074463,
+          "epoch": 0.28797696184305255
+        },
+        {
+          "current_steps": 100,
+          "loss": 0.03077164888381958,
+          "epoch": 0.5759539236861051
+        },
+        {
+          "current_steps": 175,
+          "loss": 0.030831626057624816,
+          "epoch": 1.005759539236861
+        },
+        {
+          "current_steps": 350,
+          "loss": 0.011815577000379562,
+          "epoch": 2.011519078473722
+        },
+        {
+          "current_steps": 520,
+          "loss": 0.006191783770918846,
+          "epoch": 2.990640748740101
+        }
+      ],
+      "last": {
+        "current_steps": 522,
+        "total_steps": 522,
+        "epoch": 3.0,
+        "percentage": 100.0,
+        "elapsed_time": "3:04:07",
+        "remaining_time": "0:00:00"
+      },
+      "results": {
+        "epoch": 3.0,
+        "total_flos": 8.448916529177395e+16,
+        "train_loss": 0.19978663610415784,
+        "train_runtime": 11047.09,
+        "train_samples_per_second": 0.377,
+        "train_steps_per_second": 0.047
+      },
+      "sampled_max_gpu_mib": 16154
+    }
+  },
+  "config_differences": [
+    {
+      "key": "dtype",
+      "base": "<absent>",
+      "merged": "bfloat16"
+    },
+    {
+      "key": "hidden_size",
+      "base": "<absent>",
+      "merged": 2560
+    },
+    {
+      "key": "text_config.pad_token_id",
+      "base": "<absent>",
+      "merged": null
+    },
+    {
+      "key": "text_config.rope_parameters",
+      "base": "<absent>",
+      "merged": {
+        "mrope_interleaved": true,
+        "mrope_section": [
+          24,
+          20,
+          20
+        ],
+        "rope_theta": 5000000,
+        "rope_type": "default"
+      }
+    },
+    {
+      "key": "text_config.rope_scaling",
+      "base": {
+        "mrope_interleaved": true,
+        "mrope_section": [
+          24,
+          20,
+          20
+        ],
+        "rope_type": "default"
+      },
+      "merged": "<absent>"
+    },
+    {
+      "key": "text_config.rope_theta",
+      "base": 5000000,
+      "merged": "<absent>"
+    },
+    {
+      "key": "transformers_version",
+      "base": "4.57.0.dev0",
+      "merged": "5.2.0"
+    },
+    {
+      "key": "use_cache",
+      "base": "<absent>",
+      "merged": true
+    },
+    {
+      "key": "vision_config.dtype",
+      "base": "<absent>",
+      "merged": "bfloat16"
+    }
+  ],
+  "initialization_source": {
+    "environment": "qwen3vl",
+    "source": "peft/tuners/lora/layer.py",
+    "version_metadata": [
+      "Metadata-Version: 2.4",
+      "Name: peft",
+      "Version: 0.18.1",
+      "Summary: Parameter-Efficient Fine-Tuning (PEFT)"
+    ],
+    "source_sha256": "e8a47a49cf69f92ded68bf7ab286aeaf068f0ac809ab3465ad16f78a8f9f8b63",
+    "lines_249_263": [
+      "        if init_lora_weights is False:",
+      "            return",
+      "",
+      "        if adapter_name in self.lora_A.keys():",
+      "            if init_lora_weights is True:",
+      "                # initialize A the same way as the default for nn.Linear and B to zero",
+      "                # https://github.com/microsoft/LoRA/blob/a0a92e0f26c067cf94747bdbf1ce73793fa44d19/loralib/layers.py#L124",
+      "                nn.init.kaiming_uniform_(self.lora_A[adapter_name].weight, a=math.sqrt(5))",
+      "            elif init_lora_weights.lower() == \"gaussian\":",
+      "                nn.init.normal_(self.lora_A[adapter_name].weight, std=1 / self.r[adapter_name])",
+      "            else:",
+      "                raise ValueError(f\"Unknown initialization {init_lora_weights=}\")",
+      "            nn.init.zeros_(self.lora_B[adapter_name].weight)",
+      "            if self.lora_bias[adapter_name]:",
+      "                nn.init.zeros_(self.lora_B[adapter_name].bias)"
+    ]
+  },
+  "split_summary": {
+    "seed": 42,
+    "defect_train_fraction": 0.6,
+    "train_good": 888,
+    "holdout_good": 176,
+    "defect_groups": {
+      "bracket_black/hole": {
+        "train": [
+          "bracket_black/test/hole/002.png",
+          "bracket_black/test/hole/005.png",
+          "bracket_black/test/hole/006.png",
+          "bracket_black/test/hole/007.png",
+          "bracket_black/test/hole/008.png",
+          "bracket_black/test/hole/009.png",
+          "bracket_black/test/hole/011.png"
+        ],
+        "holdout": [
+          "bracket_black/test/hole/000.png",
+          "bracket_black/test/hole/001.png",
+          "bracket_black/test/hole/003.png",
+          "bracket_black/test/hole/004.png",
+          "bracket_black/test/hole/010.png"
+        ]
+      },
+      "bracket_black/scratches": {
+        "train": [
+          "bracket_black/test/scratches/003.png",
+          "bracket_black/test/scratches/004.png",
+          "bracket_black/test/scratches/008.png",
+          "bracket_black/test/scratches/009.png",
+          "bracket_black/test/scratches/010.png",
+          "bracket_black/test/scratches/011.png",
+          "bracket_black/test/scratches/012.png",
+          "bracket_black/test/scratches/014.png",
+          "bracket_black/test/scratches/015.png",
+          "bracket_black/test/scratches/018.png",
+          "bracket_black/test/scratches/021.png",
+          "bracket_black/test/scratches/023.png",
+          "bracket_black/test/scratches/025.png",
+          "bracket_black/test/scratches/027.png",
+          "bracket_black/test/scratches/028.png",
+          "bracket_black/test/scratches/029.png",
+          "bracket_black/test/scratches/030.png",
+          "bracket_black/test/scratches/031.png",
+          "bracket_black/test/scratches/032.png",
+          "bracket_black/test/scratches/033.png",
+          "bracket_black/test/scratches/034.png"
+        ],
+        "holdout": [
+          "bracket_black/test/scratches/000.png",
+          "bracket_black/test/scratches/001.png",
+          "bracket_black/test/scratches/002.png",
+          "bracket_black/test/scratches/005.png",
+          "bracket_black/test/scratches/006.png",
+          "bracket_black/test/scratches/007.png",
+          "bracket_black/test/scratches/013.png",
+          "bracket_black/test/scratches/016.png",
+          "bracket_black/test/scratches/017.png",
+          "bracket_black/test/scratches/019.png",
+          "bracket_black/test/scratches/020.png",
+          "bracket_black/test/scratches/022.png",
+          "bracket_black/test/scratches/024.png",
+          "bracket_black/test/scratches/026.png"
+        ]
+      },
+      "bracket_brown/bend_and_parts_mismatch": {
+        "train": [
+          "bracket_brown/test/bend_and_parts_mismatch/000.png",
+          "bracket_brown/test/bend_and_parts_mismatch/002.png",
+          "bracket_brown/test/bend_and_parts_mismatch/003.png",
+          "bracket_brown/test/bend_and_parts_mismatch/004.png",
+          "bracket_brown/test/bend_and_parts_mismatch/005.png",
+          "bracket_brown/test/bend_and_parts_mismatch/007.png",
+          "bracket_brown/test/bend_and_parts_mismatch/009.png",
+          "bracket_brown/test/bend_and_parts_mismatch/010.png",
+          "bracket_brown/test/bend_and_parts_mismatch/011.png",
+          "bracket_brown/test/bend_and_parts_mismatch/012.png"
+        ],
+        "holdout": [
+          "bracket_brown/test/bend_and_parts_mismatch/001.png",
+          "bracket_brown/test/bend_and_parts_mismatch/006.png",
+          "bracket_brown/test/bend_and_parts_mismatch/008.png",
+          "bracket_brown/test/bend_and_parts_mismatch/013.png",
+          "bracket_brown/test/bend_and_parts_mismatch/014.png",
+          "bracket_brown/test/bend_and_parts_mismatch/015.png",
+          "bracket_brown/test/bend_and_parts_mismatch/016.png"
+        ]
+      },
+      "bracket_brown/parts_mismatch": {
+        "train": [
+          "bracket_brown/test/parts_mismatch/000.png",
+          "bracket_brown/test/parts_mismatch/001.png",
+          "bracket_brown/test/parts_mismatch/002.png",
+          "bracket_brown/test/parts_mismatch/003.png",
+          "bracket_brown/test/parts_mismatch/004.png",
+          "bracket_brown/test/parts_mismatch/007.png",
+          "bracket_brown/test/parts_mismatch/009.png",
+          "bracket_brown/test/parts_mismatch/010.png",
+          "bracket_brown/test/parts_mismatch/012.png",
+          "bracket_brown/test/parts_mismatch/013.png",
+          "bracket_brown/test/parts_mismatch/015.png",
+          "bracket_brown/test/parts_mismatch/016.png",
+          "bracket_brown/test/parts_mismatch/017.png",
+          "bracket_brown/test/parts_mismatch/018.png",
+          "bracket_brown/test/parts_mismatch/019.png",
+          "bracket_brown/test/parts_mismatch/022.png",
+          "bracket_brown/test/parts_mismatch/023.png",
+          "bracket_brown/test/parts_mismatch/025.png",
+          "bracket_brown/test/parts_mismatch/028.png",
+          "bracket_brown/test/parts_mismatch/029.png"
+        ],
+        "holdout": [
+          "bracket_brown/test/parts_mismatch/005.png",
+          "bracket_brown/test/parts_mismatch/006.png",
+          "bracket_brown/test/parts_mismatch/008.png",
+          "bracket_brown/test/parts_mismatch/011.png",
+          "bracket_brown/test/parts_mismatch/014.png",
+          "bracket_brown/test/parts_mismatch/020.png",
+          "bracket_brown/test/parts_mismatch/021.png",
+          "bracket_brown/test/parts_mismatch/024.png",
+          "bracket_brown/test/parts_mismatch/026.png",
+          "bracket_brown/test/parts_mismatch/027.png",
+          "bracket_brown/test/parts_mismatch/030.png",
+          "bracket_brown/test/parts_mismatch/031.png",
+          "bracket_brown/test/parts_mismatch/032.png",
+          "bracket_brown/test/parts_mismatch/033.png"
+        ]
+      },
+      "bracket_white/defective_painting": {
+        "train": [
+          "bracket_white/test/defective_painting/000.png",
+          "bracket_white/test/defective_painting/001.png",
+          "bracket_white/test/defective_painting/002.png",
+          "bracket_white/test/defective_painting/004.png",
+          "bracket_white/test/defective_painting/006.png",
+          "bracket_white/test/defective_painting/008.png",
+          "bracket_white/test/defective_painting/010.png",
+          "bracket_white/test/defective_painting/011.png"
+        ],
+        "holdout": [
+          "bracket_white/test/defective_painting/003.png",
+          "bracket_white/test/defective_painting/005.png",
+          "bracket_white/test/defective_painting/007.png",
+          "bracket_white/test/defective_painting/009.png",
+          "bracket_white/test/defective_painting/012.png"
+        ]
+      },
+      "bracket_white/scratches": {
+        "train": [
+          "bracket_white/test/scratches/000.png",
+          "bracket_white/test/scratches/001.png",
+          "bracket_white/test/scratches/002.png",
+          "bracket_white/test/scratches/004.png",
+          "bracket_white/test/scratches/007.png",
+          "bracket_white/test/scratches/010.png",
+          "bracket_white/test/scratches/011.png",
+          "bracket_white/test/scratches/012.png",
+          "bracket_white/test/scratches/015.png",
+          "bracket_white/test/scratches/016.png"
+        ],
+        "holdout": [
+          "bracket_white/test/scratches/003.png",
+          "bracket_white/test/scratches/005.png",
+          "bracket_white/test/scratches/006.png",
+          "bracket_white/test/scratches/008.png",
+          "bracket_white/test/scratches/009.png",
+          "bracket_white/test/scratches/013.png",
+          "bracket_white/test/scratches/014.png"
+        ]
+      },
+      "connector/parts_mismatch": {
+        "train": [
+          "connector/test/parts_mismatch/000.png",
+          "connector/test/parts_mismatch/002.png",
+          "connector/test/parts_mismatch/003.png",
+          "connector/test/parts_mismatch/004.png",
+          "connector/test/parts_mismatch/005.png",
+          "connector/test/parts_mismatch/007.png",
+          "connector/test/parts_mismatch/008.png",
+          "connector/test/parts_mismatch/013.png"
+        ],
+        "holdout": [
+          "connector/test/parts_mismatch/001.png",
+          "connector/test/parts_mismatch/006.png",
+          "connector/test/parts_mismatch/009.png",
+          "connector/test/parts_mismatch/010.png",
+          "connector/test/parts_mismatch/011.png",
+          "connector/test/parts_mismatch/012.png"
+        ]
+      },
+      "metal_plate/major_rust": {
+        "train": [
+          "metal_plate/test/major_rust/000.png",
+          "metal_plate/test/major_rust/002.png",
+          "metal_plate/test/major_rust/003.png",
+          "metal_plate/test/major_rust/005.png",
+          "metal_plate/test/major_rust/006.png",
+          "metal_plate/test/major_rust/007.png",
+          "metal_plate/test/major_rust/009.png",
+          "metal_plate/test/major_rust/012.png"
+        ],
+        "holdout": [
+          "metal_plate/test/major_rust/001.png",
+          "metal_plate/test/major_rust/004.png",
+          "metal_plate/test/major_rust/008.png",
+          "metal_plate/test/major_rust/010.png",
+          "metal_plate/test/major_rust/011.png",
+          "metal_plate/test/major_rust/013.png"
+        ]
+      },
+      "metal_plate/scratches": {
+        "train": [
+          "metal_plate/test/scratches/000.png",
+          "metal_plate/test/scratches/001.png",
+          "metal_plate/test/scratches/002.png",
+          "metal_plate/test/scratches/005.png",
+          "metal_plate/test/scratches/007.png",
+          "metal_plate/test/scratches/008.png",
+          "metal_plate/test/scratches/010.png",
+          "metal_plate/test/scratches/012.png",
+          "metal_plate/test/scratches/013.png",
+          "metal_plate/test/scratches/014.png",
+          "metal_plate/test/scratches/015.png",
+          "metal_plate/test/scratches/017.png",
+          "metal_plate/test/scratches/018.png",
+          "metal_plate/test/scratches/021.png",
+          "metal_plate/test/scratches/022.png",
+          "metal_plate/test/scratches/023.png",
+          "metal_plate/test/scratches/024.png",
+          "metal_plate/test/scratches/025.png",
+          "metal_plate/test/scratches/028.png",
+          "metal_plate/test/scratches/031.png"
+        ],
+        "holdout": [
+          "metal_plate/test/scratches/003.png",
+          "metal_plate/test/scratches/004.png",
+          "metal_plate/test/scratches/006.png",
+          "metal_plate/test/scratches/009.png",
+          "metal_plate/test/scratches/011.png",
+          "metal_plate/test/scratches/016.png",
+          "metal_plate/test/scratches/019.png",
+          "metal_plate/test/scratches/020.png",
+          "metal_plate/test/scratches/026.png",
+          "metal_plate/test/scratches/027.png",
+          "metal_plate/test/scratches/029.png",
+          "metal_plate/test/scratches/030.png",
+          "metal_plate/test/scratches/032.png",
+          "metal_plate/test/scratches/033.png"
+        ]
+      },
+      "metal_plate/total_rust": {
+        "train": [
+          "metal_plate/test/total_rust/000.png",
+          "metal_plate/test/total_rust/001.png",
+          "metal_plate/test/total_rust/003.png",
+          "metal_plate/test/total_rust/006.png",
+          "metal_plate/test/total_rust/007.png",
+          "metal_plate/test/total_rust/009.png",
+          "metal_plate/test/total_rust/010.png",
+          "metal_plate/test/total_rust/011.png",
+          "metal_plate/test/total_rust/012.png",
+          "metal_plate/test/total_rust/013.png",
+          "metal_plate/test/total_rust/014.png",
+          "metal_plate/test/total_rust/016.png",
+          "metal_plate/test/total_rust/019.png",
+          "metal_plate/test/total_rust/022.png"
+        ],
+        "holdout": [
+          "metal_plate/test/total_rust/002.png",
+          "metal_plate/test/total_rust/004.png",
+          "metal_plate/test/total_rust/005.png",
+          "metal_plate/test/total_rust/008.png",
+          "metal_plate/test/total_rust/015.png",
+          "metal_plate/test/total_rust/017.png",
+          "metal_plate/test/total_rust/018.png",
+          "metal_plate/test/total_rust/020.png",
+          "metal_plate/test/total_rust/021.png"
+        ]
+      },
+      "tubes/anomalous": {
+        "train": [
+          "tubes/test/anomalous/001.png",
+          "tubes/test/anomalous/005.png",
+          "tubes/test/anomalous/006.png",
+          "tubes/test/anomalous/007.png",
+          "tubes/test/anomalous/009.png",
+          "tubes/test/anomalous/010.png",
+          "tubes/test/anomalous/011.png",
+          "tubes/test/anomalous/012.png",
+          "tubes/test/anomalous/016.png",
+          "tubes/test/anomalous/018.png",
+          "tubes/test/anomalous/019.png",
+          "tubes/test/anomalous/020.png",
+          "tubes/test/anomalous/022.png",
+          "tubes/test/anomalous/023.png",
+          "tubes/test/anomalous/024.png",
+          "tubes/test/anomalous/025.png",
+          "tubes/test/anomalous/026.png",
+          "tubes/test/anomalous/027.png",
+          "tubes/test/anomalous/029.png",
+          "tubes/test/anomalous/030.png",
+          "tubes/test/anomalous/033.png",
+          "tubes/test/anomalous/036.png",
+          "tubes/test/anomalous/038.png",
+          "tubes/test/anomalous/039.png",
+          "tubes/test/anomalous/041.png",
+          "tubes/test/anomalous/044.png",
+          "tubes/test/anomalous/046.png",
+          "tubes/test/anomalous/047.png",
+          "tubes/test/anomalous/048.png",
+          "tubes/test/anomalous/049.png",
+          "tubes/test/anomalous/050.png",
+          "tubes/test/anomalous/052.png",
+          "tubes/test/anomalous/053.png",
+          "tubes/test/anomalous/054.png",
+          "tubes/test/anomalous/055.png",
+          "tubes/test/anomalous/057.png",
+          "tubes/test/anomalous/059.png",
+          "tubes/test/anomalous/061.png",
+          "tubes/test/anomalous/064.png",
+          "tubes/test/anomalous/065.png",
+          "tubes/test/anomalous/066.png"
+        ],
+        "holdout": [
+          "tubes/test/anomalous/000.png",
+          "tubes/test/anomalous/002.png",
+          "tubes/test/anomalous/003.png",
+          "tubes/test/anomalous/004.png",
+          "tubes/test/anomalous/008.png",
+          "tubes/test/anomalous/013.png",
+          "tubes/test/anomalous/014.png",
+          "tubes/test/anomalous/015.png",
+          "tubes/test/anomalous/017.png",
+          "tubes/test/anomalous/021.png",
+          "tubes/test/anomalous/028.png",
+          "tubes/test/anomalous/031.png",
+          "tubes/test/anomalous/032.png",
+          "tubes/test/anomalous/034.png",
+          "tubes/test/anomalous/035.png",
+          "tubes/test/anomalous/037.png",
+          "tubes/test/anomalous/040.png",
+          "tubes/test/anomalous/042.png",
+          "tubes/test/anomalous/043.png",
+          "tubes/test/anomalous/045.png",
+          "tubes/test/anomalous/051.png",
+          "tubes/test/anomalous/056.png",
+          "tubes/test/anomalous/058.png",
+          "tubes/test/anomalous/060.png",
+          "tubes/test/anomalous/062.png",
+          "tubes/test/anomalous/063.png",
+          "tubes/test/anomalous/067.png",
+          "tubes/test/anomalous/068.png"
+        ]
+      }
+    },
+    "masks": {
+      "bracket_black/test/hole/000.png": "bracket_black/ground_truth/hole/000_mask.png",
+      "bracket_black/test/hole/001.png": "bracket_black/ground_truth/hole/001_mask.png",
+      "bracket_black/test/hole/002.png": "bracket_black/ground_truth/hole/002_mask.png",
+      "bracket_black/test/hole/003.png": "bracket_black/ground_truth/hole/003_mask.png",
+      "bracket_black/test/hole/004.png": "bracket_black/ground_truth/hole/004_mask.png",
+      "bracket_black/test/hole/005.png": "bracket_black/ground_truth/hole/005_mask.png",
+      "bracket_black/test/hole/006.png": "bracket_black/ground_truth/hole/006_mask.png",
+      "bracket_black/test/hole/007.png": "bracket_black/ground_truth/hole/007_mask.png",
+      "bracket_black/test/hole/008.png": "bracket_black/ground_truth/hole/008_mask.png",
+      "bracket_black/test/hole/009.png": "bracket_black/ground_truth/hole/009_mask.png",
+      "bracket_black/test/hole/010.png": "bracket_black/ground_truth/hole/010_mask.png",
+      "bracket_black/test/hole/011.png": "bracket_black/ground_truth/hole/011_mask.png",
+      "bracket_black/test/scratches/000.png": "bracket_black/ground_truth/scratches/000_mask.png",
+      "bracket_black/test/scratches/001.png": "bracket_black/ground_truth/scratches/001_mask.png",
+      "bracket_black/test/scratches/002.png": "bracket_black/ground_truth/scratches/002_mask.png",
+      "bracket_black/test/scratches/003.png": "bracket_black/ground_truth/scratches/003_mask.png",
+      "bracket_black/test/scratches/004.png": "bracket_black/ground_truth/scratches/004_mask.png",
+      "bracket_black/test/scratches/005.png": "bracket_black/ground_truth/scratches/005_mask.png",
+      "bracket_black/test/scratches/006.png": "bracket_black/ground_truth/scratches/006_mask.png",
+      "bracket_black/test/scratches/007.png": "bracket_black/ground_truth/scratches/007_mask.png",
+      "bracket_black/test/scratches/008.png": "bracket_black/ground_truth/scratches/008_mask.png",
+      "bracket_black/test/scratches/009.png": "bracket_black/ground_truth/scratches/009_mask.png",
+      "bracket_black/test/scratches/010.png": "bracket_black/ground_truth/scratches/010_mask.png",
+      "bracket_black/test/scratches/011.png": "bracket_black/ground_truth/scratches/011_mask.png",
+      "bracket_black/test/scratches/012.png": "bracket_black/ground_truth/scratches/012_mask.png",
+      "bracket_black/test/scratches/013.png": "bracket_black/ground_truth/scratches/013_mask.png",
+      "bracket_black/test/scratches/014.png": "bracket_black/ground_truth/scratches/014_mask.png",
+      "bracket_black/test/scratches/015.png": "bracket_black/ground_truth/scratches/015_mask.png",
+      "bracket_black/test/scratches/016.png": "bracket_black/ground_truth/scratches/016_mask.png",
+      "bracket_black/test/scratches/017.png": "bracket_black/ground_truth/scratches/017_mask.png",
+      "bracket_black/test/scratches/018.png": "bracket_black/ground_truth/scratches/018_mask.png",
+      "bracket_black/test/scratches/019.png": "bracket_black/ground_truth/scratches/019_mask.png",
+      "bracket_black/test/scratches/020.png": "bracket_black/ground_truth/scratches/020_mask.png",
+      "bracket_black/test/scratches/021.png": "bracket_black/ground_truth/scratches/021_mask.png",
+      "bracket_black/test/scratches/022.png": "bracket_black/ground_truth/scratches/022_mask.png",
+      "bracket_black/test/scratches/023.png": "bracket_black/ground_truth/scratches/023_mask.png",
+      "bracket_black/test/scratches/024.png": "bracket_black/ground_truth/scratches/024_mask.png",
+      "bracket_black/test/scratches/025.png": "bracket_black/ground_truth/scratches/025_mask.png",
+      "bracket_black/test/scratches/026.png": "bracket_black/ground_truth/scratches/026_mask.png",
+      "bracket_black/test/scratches/027.png": "bracket_black/ground_truth/scratches/027_mask.png",
+      "bracket_black/test/scratches/028.png": "bracket_black/ground_truth/scratches/028_mask.png",
+      "bracket_black/test/scratches/029.png": "bracket_black/ground_truth/scratches/029_mask.png",
+      "bracket_black/test/scratches/030.png": "bracket_black/ground_truth/scratches/030_mask.png",
+      "bracket_black/test/scratches/031.png": "bracket_black/ground_truth/scratches/031_mask.png",
+      "bracket_black/test/scratches/032.png": "bracket_black/ground_truth/scratches/032_mask.png",
+      "bracket_black/test/scratches/033.png": "bracket_black/ground_truth/scratches/033_mask.png",
+      "bracket_black/test/scratches/034.png": "bracket_black/ground_truth/scratches/034_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/000.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/000_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/001.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/001_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/002.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/002_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/003.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/003_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/004.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/004_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/005.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/005_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/006.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/006_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/007.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/007_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/008.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/008_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/009.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/009_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/010.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/010_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/011.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/011_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/012.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/012_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/013.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/013_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/014.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/014_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/015.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/015_mask.png",
+      "bracket_brown/test/bend_and_parts_mismatch/016.png": "bracket_brown/ground_truth/bend_and_parts_mismatch/016_mask.png",
+      "bracket_brown/test/parts_mismatch/000.png": "bracket_brown/ground_truth/parts_mismatch/000_mask.png",
+      "bracket_brown/test/parts_mismatch/001.png": "bracket_brown/ground_truth/parts_mismatch/001_mask.png",
+      "bracket_brown/test/parts_mismatch/002.png": "bracket_brown/ground_truth/parts_mismatch/002_mask.png",
+      "bracket_brown/test/parts_mismatch/003.png": "bracket_brown/ground_truth/parts_mismatch/003_mask.png",
+      "bracket_brown/test/parts_mismatch/004.png": "bracket_brown/ground_truth/parts_mismatch/004_mask.png",
+      "bracket_brown/test/parts_mismatch/005.png": "bracket_brown/ground_truth/parts_mismatch/005_mask.png",
+      "bracket_brown/test/parts_mismatch/006.png": "bracket_brown/ground_truth/parts_mismatch/006_mask.png",
+      "bracket_brown/test/parts_mismatch/007.png": "bracket_brown/ground_truth/parts_mismatch/007_mask.png",
+      "bracket_brown/test/parts_mismatch/008.png": "bracket_brown/ground_truth/parts_mismatch/008_mask.png",
+      "bracket_brown/test/parts_mismatch/009.png": "bracket_brown/ground_truth/parts_mismatch/009_mask.png",
+      "bracket_brown/test/parts_mismatch/010.png": "bracket_brown/ground_truth/parts_mismatch/010_mask.png",
+      "bracket_brown/test/parts_mismatch/011.png": "bracket_brown/ground_truth/parts_mismatch/011_mask.png",
+      "bracket_brown/test/parts_mismatch/012.png": "bracket_brown/ground_truth/parts_mismatch/012_mask.png",
+      "bracket_brown/test/parts_mismatch/013.png": "bracket_brown/ground_truth/parts_mismatch/013_mask.png",
+      "bracket_brown/test/parts_mismatch/014.png": "bracket_brown/ground_truth/parts_mismatch/014_mask.png",
+      "bracket_brown/test/parts_mismatch/015.png": "bracket_brown/ground_truth/parts_mismatch/015_mask.png",
+      "bracket_brown/test/parts_mismatch/016.png": "bracket_brown/ground_truth/parts_mismatch/016_mask.png",
+      "bracket_brown/test/parts_mismatch/017.png": "bracket_brown/ground_truth/parts_mismatch/017_mask.png",
+      "bracket_brown/test/parts_mismatch/018.png": "bracket_brown/ground_truth/parts_mismatch/018_mask.png",
+      "bracket_brown/test/parts_mismatch/019.png": "bracket_brown/ground_truth/parts_mismatch/019_mask.png",
+      "bracket_brown/test/parts_mismatch/020.png": "bracket_brown/ground_truth/parts_mismatch/020_mask.png",
+      "bracket_brown/test/parts_mismatch/021.png": "bracket_brown/ground_truth/parts_mismatch/021_mask.png",
+      "bracket_brown/test/parts_mismatch/022.png": "bracket_brown/ground_truth/parts_mismatch/022_mask.png",
+      "bracket_brown/test/parts_mismatch/023.png": "bracket_brown/ground_truth/parts_mismatch/023_mask.png",
+      "bracket_brown/test/parts_mismatch/024.png": "bracket_brown/ground_truth/parts_mismatch/024_mask.png",
+      "bracket_brown/test/parts_mismatch/025.png": "bracket_brown/ground_truth/parts_mismatch/025_mask.png",
+      "bracket_brown/test/parts_mismatch/026.png": "bracket_brown/ground_truth/parts_mismatch/026_mask.png",
+      "bracket_brown/test/parts_mismatch/027.png": "bracket_brown/ground_truth/parts_mismatch/027_mask.png",
+      "bracket_brown/test/parts_mismatch/028.png": "bracket_brown/ground_truth/parts_mismatch/028_mask.png",
+      "bracket_brown/test/parts_mismatch/029.png": "bracket_brown/ground_truth/parts_mismatch/029_mask.png",
+      "bracket_brown/test/parts_mismatch/030.png": "bracket_brown/ground_truth/parts_mismatch/030_mask.png",
+      "bracket_brown/test/parts_mismatch/031.png": "bracket_brown/ground_truth/parts_mismatch/031_mask.png",
+      "bracket_brown/test/parts_mismatch/032.png": "bracket_brown/ground_truth/parts_mismatch/032_mask.png",
+      "bracket_brown/test/parts_mismatch/033.png": "bracket_brown/ground_truth/parts_mismatch/033_mask.png",
+      "bracket_white/test/defective_painting/000.png": "bracket_white/ground_truth/defective_painting/000_mask.png",
+      "bracket_white/test/defective_painting/001.png": "bracket_white/ground_truth/defective_painting/001_mask.png",
+      "bracket_white/test/defective_painting/002.png": "bracket_white/ground_truth/defective_painting/002_mask.png",
+      "bracket_white/test/defective_painting/003.png": "bracket_white/ground_truth/defective_painting/003_mask.png",
+      "bracket_white/test/defective_painting/004.png": "bracket_white/ground_truth/defective_painting/004_mask.png",
+      "bracket_white/test/defective_painting/005.png": "bracket_white/ground_truth/defective_painting/005_mask.png",
+      "bracket_white/test/defective_painting/006.png": "bracket_white/ground_truth/defective_painting/006_mask.png",
+      "bracket_white/test/defective_painting/007.png": "bracket_white/ground_truth/defective_painting/007_mask.png",
+      "bracket_white/test/defective_painting/008.png": "bracket_white/ground_truth/defective_painting/008_mask.png",
+      "bracket_white/test/defective_painting/009.png": "bracket_white/ground_truth/defective_painting/009_mask.png",
+      "bracket_white/test/defective_painting/010.png": "bracket_white/ground_truth/defective_painting/010_mask.png",
+      "bracket_white/test/defective_painting/011.png": "bracket_white/ground_truth/defective_painting/011_mask.png",
+      "bracket_white/test/defective_painting/012.png": "bracket_white/ground_truth/defective_painting/012_mask.png",
+      "bracket_white/test/scratches/000.png": "bracket_white/ground_truth/scratches/000_mask.png",
+      "bracket_white/test/scratches/001.png": "bracket_white/ground_truth/scratches/001_mask.png",
+      "bracket_white/test/scratches/002.png": "bracket_white/ground_truth/scratches/002_mask.png",
+      "bracket_white/test/scratches/003.png": "bracket_white/ground_truth/scratches/003_mask.png",
+      "bracket_white/test/scratches/004.png": "bracket_white/ground_truth/scratches/004_mask.png",
+      "bracket_white/test/scratches/005.png": "bracket_white/ground_truth/scratches/005_mask.png",
+      "bracket_white/test/scratches/006.png": "bracket_white/ground_truth/scratches/006_mask.png",
+      "bracket_white/test/scratches/007.png": "bracket_white/ground_truth/scratches/007_mask.png",
+      "bracket_white/test/scratches/008.png": "bracket_white/ground_truth/scratches/008_mask.png",
+      "bracket_white/test/scratches/009.png": "bracket_white/ground_truth/scratches/009_mask.png",
+      "bracket_white/test/scratches/010.png": "bracket_white/ground_truth/scratches/010_mask.png",
+      "bracket_white/test/scratches/011.png": "bracket_white/ground_truth/scratches/011_mask.png",
+      "bracket_white/test/scratches/012.png": "bracket_white/ground_truth/scratches/012_mask.png",
+      "bracket_white/test/scratches/013.png": "bracket_white/ground_truth/scratches/013_mask.png",
+      "bracket_white/test/scratches/014.png": "bracket_white/ground_truth/scratches/014_mask.png",
+      "bracket_white/test/scratches/015.png": "bracket_white/ground_truth/scratches/015_mask.png",
+      "bracket_white/test/scratches/016.png": "bracket_white/ground_truth/scratches/016_mask.png",
+      "connector/test/parts_mismatch/000.png": "connector/ground_truth/parts_mismatch/000_mask.png",
+      "connector/test/parts_mismatch/001.png": "connector/ground_truth/parts_mismatch/001_mask.png",
+      "connector/test/parts_mismatch/002.png": "connector/ground_truth/parts_mismatch/002_mask.png",
+      "connector/test/parts_mismatch/003.png": "connector/ground_truth/parts_mismatch/003_mask.png",
+      "connector/test/parts_mismatch/004.png": "connector/ground_truth/parts_mismatch/004_mask.png",
+      "connector/test/parts_mismatch/005.png": "connector/ground_truth/parts_mismatch/005_mask.png",
+      "connector/test/parts_mismatch/006.png": "connector/ground_truth/parts_mismatch/006_mask.png",
+      "connector/test/parts_mismatch/007.png": "connector/ground_truth/parts_mismatch/007_mask.png",
+      "connector/test/parts_mismatch/008.png": "connector/ground_truth/parts_mismatch/008_mask.png",
+      "connector/test/parts_mismatch/009.png": "connector/ground_truth/parts_mismatch/009_mask.png",
+      "connector/test/parts_mismatch/010.png": "connector/ground_truth/parts_mismatch/010_mask.png",
+      "connector/test/parts_mismatch/011.png": "connector/ground_truth/parts_mismatch/011_mask.png",
+      "connector/test/parts_mismatch/012.png": "connector/ground_truth/parts_mismatch/012_mask.png",
+      "connector/test/parts_mismatch/013.png": "connector/ground_truth/parts_mismatch/013_mask.png",
+      "metal_plate/test/major_rust/000.png": "metal_plate/ground_truth/major_rust/000_mask.png",
+      "metal_plate/test/major_rust/001.png": "metal_plate/ground_truth/major_rust/001_mask.png",
+      "metal_plate/test/major_rust/002.png": "metal_plate/ground_truth/major_rust/002_mask.png",
+      "metal_plate/test/major_rust/003.png": "metal_plate/ground_truth/major_rust/003_mask.png",
+      "metal_plate/test/major_rust/004.png": "metal_plate/ground_truth/major_rust/004_mask.png",
+      "metal_plate/test/major_rust/005.png": "metal_plate/ground_truth/major_rust/005_mask.png",
+      "metal_plate/test/major_rust/006.png": "metal_plate/ground_truth/major_rust/006_mask.png",
+      "metal_plate/test/major_rust/007.png": "metal_plate/ground_truth/major_rust/007_mask.png",
+      "metal_plate/test/major_rust/008.png": "metal_plate/ground_truth/major_rust/008_mask.png",
+      "metal_plate/test/major_rust/009.png": "metal_plate/ground_truth/major_rust/009_mask.png",
+      "metal_plate/test/major_rust/010.png": "metal_plate/ground_truth/major_rust/010_mask.png",
+      "metal_plate/test/major_rust/011.png": "metal_plate/ground_truth/major_rust/011_mask.png",
+      "metal_plate/test/major_rust/012.png": "metal_plate/ground_truth/major_rust/012_mask.png",
+      "metal_plate/test/major_rust/013.png": "metal_plate/ground_truth/major_rust/013_mask.png",
+      "metal_plate/test/scratches/000.png": "metal_plate/ground_truth/scratches/000_mask.png",
+      "metal_plate/test/scratches/001.png": "metal_plate/ground_truth/scratches/001_mask.png",
+      "metal_plate/test/scratches/002.png": "metal_plate/ground_truth/scratches/002_mask.png",
+      "metal_plate/test/scratches/003.png": "metal_plate/ground_truth/scratches/003_mask.png",
+      "metal_plate/test/scratches/004.png": "metal_plate/ground_truth/scratches/004_mask.png",
+      "metal_plate/test/scratches/005.png": "metal_plate/ground_truth/scratches/005_mask.png",
+      "metal_plate/test/scratches/006.png": "metal_plate/ground_truth/scratches/006_mask.png",
+      "metal_plate/test/scratches/007.png": "metal_plate/ground_truth/scratches/007_mask.png",
+      "metal_plate/test/scratches/008.png": "metal_plate/ground_truth/scratches/008_mask.png",
+      "metal_plate/test/scratches/009.png": "metal_plate/ground_truth/scratches/009_mask.png",
+      "metal_plate/test/scratches/010.png": "metal_plate/ground_truth/scratches/010_mask.png",
+      "metal_plate/test/scratches/011.png": "metal_plate/ground_truth/scratches/011_mask.png",
+      "metal_plate/test/scratches/012.png": "metal_plate/ground_truth/scratches/012_mask.png",
+      "metal_plate/test/scratches/013.png": "metal_plate/ground_truth/scratches/013_mask.png",
+      "metal_plate/test/scratches/014.png": "metal_plate/ground_truth/scratches/014_mask.png",
+      "metal_plate/test/scratches/015.png": "metal_plate/ground_truth/scratches/015_mask.png",
+      "metal_plate/test/scratches/016.png": "metal_plate/ground_truth/scratches/016_mask.png",
+      "metal_plate/test/scratches/017.png": "metal_plate/ground_truth/scratches/017_mask.png",
+      "metal_plate/test/scratches/018.png": "metal_plate/ground_truth/scratches/018_mask.png",
+      "metal_plate/test/scratches/019.png": "metal_plate/ground_truth/scratches/019_mask.png",
+      "metal_plate/test/scratches/020.png": "metal_plate/ground_truth/scratches/020_mask.png",
+      "metal_plate/test/scratches/021.png": "metal_plate/ground_truth/scratches/021_mask.png",
+      "metal_plate/test/scratches/022.png": "metal_plate/ground_truth/scratches/022_mask.png",
+      "metal_plate/test/scratches/023.png": "metal_plate/ground_truth/scratches/023_mask.png",
+      "metal_plate/test/scratches/024.png": "metal_plate/ground_truth/scratches/024_mask.png",
+      "metal_plate/test/scratches/025.png": "metal_plate/ground_truth/scratches/025_mask.png",
+      "metal_plate/test/scratches/026.png": "metal_plate/ground_truth/scratches/026_mask.png",
+      "metal_plate/test/scratches/027.png": "metal_plate/ground_truth/scratches/027_mask.png",
+      "metal_plate/test/scratches/028.png": "metal_plate/ground_truth/scratches/028_mask.png",
+      "metal_plate/test/scratches/029.png": "metal_plate/ground_truth/scratches/029_mask.png",
+      "metal_plate/test/scratches/030.png": "metal_plate/ground_truth/scratches/030_mask.png",
+      "metal_plate/test/scratches/031.png": "metal_plate/ground_truth/scratches/031_mask.png",
+      "metal_plate/test/scratches/032.png": "metal_plate/ground_truth/scratches/032_mask.png",
+      "metal_plate/test/scratches/033.png": "metal_plate/ground_truth/scratches/033_mask.png",
+      "metal_plate/test/total_rust/000.png": "metal_plate/ground_truth/total_rust/000_mask.png",
+      "metal_plate/test/total_rust/001.png": "metal_plate/ground_truth/total_rust/001_mask.png",
+      "metal_plate/test/total_rust/002.png": "metal_plate/ground_truth/total_rust/002_mask.png",
+      "metal_plate/test/total_rust/003.png": "metal_plate/ground_truth/total_rust/003_mask.png",
+      "metal_plate/test/total_rust/004.png": "metal_plate/ground_truth/total_rust/004_mask.png",
+      "metal_plate/test/total_rust/005.png": "metal_plate/ground_truth/total_rust/005_mask.png",
+      "metal_plate/test/total_rust/006.png": "metal_plate/ground_truth/total_rust/006_mask.png",
+      "metal_plate/test/total_rust/007.png": "metal_plate/ground_truth/total_rust/007_mask.png",
+      "metal_plate/test/total_rust/008.png": "metal_plate/ground_truth/total_rust/008_mask.png",
+      "metal_plate/test/total_rust/009.png": "metal_plate/ground_truth/total_rust/009_mask.png",
+      "metal_plate/test/total_rust/010.png": "metal_plate/ground_truth/total_rust/010_mask.png",
+      "metal_plate/test/total_rust/011.png": "metal_plate/ground_truth/total_rust/011_mask.png",
+      "metal_plate/test/total_rust/012.png": "metal_plate/ground_truth/total_rust/012_mask.png",
+      "metal_plate/test/total_rust/013.png": "metal_plate/ground_truth/total_rust/013_mask.png",
+      "metal_plate/test/total_rust/014.png": "metal_plate/ground_truth/total_rust/014_mask.png",
+      "metal_plate/test/total_rust/015.png": "metal_plate/ground_truth/total_rust/015_mask.png",
+      "metal_plate/test/total_rust/016.png": "metal_plate/ground_truth/total_rust/016_mask.png",
+      "metal_plate/test/total_rust/017.png": "metal_plate/ground_truth/total_rust/017_mask.png",
+      "metal_plate/test/total_rust/018.png": "metal_plate/ground_truth/total_rust/018_mask.png",
+      "metal_plate/test/total_rust/019.png": "metal_plate/ground_truth/total_rust/019_mask.png",
+      "metal_plate/test/total_rust/020.png": "metal_plate/ground_truth/total_rust/020_mask.png",
+      "metal_plate/test/total_rust/021.png": "metal_plate/ground_truth/total_rust/021_mask.png",
+      "metal_plate/test/total_rust/022.png": "metal_plate/ground_truth/total_rust/022_mask.png",
+      "tubes/test/anomalous/000.png": "tubes/ground_truth/anomalous/000_mask.png",
+      "tubes/test/anomalous/001.png": "tubes/ground_truth/anomalous/001_mask.png",
+      "tubes/test/anomalous/002.png": "tubes/ground_truth/anomalous/002_mask.png",
+      "tubes/test/anomalous/003.png": "tubes/ground_truth/anomalous/003_mask.png",
+      "tubes/test/anomalous/004.png": "tubes/ground_truth/anomalous/004_mask.png",
+      "tubes/test/anomalous/005.png": "tubes/ground_truth/anomalous/005_mask.png",
+      "tubes/test/anomalous/006.png": "tubes/ground_truth/anomalous/006_mask.png",
+      "tubes/test/anomalous/007.png": "tubes/ground_truth/anomalous/007_mask.png",
+      "tubes/test/anomalous/008.png": "tubes/ground_truth/anomalous/008_mask.png",
+      "tubes/test/anomalous/009.png": "tubes/ground_truth/anomalous/009_mask.png",
+      "tubes/test/anomalous/010.png": "tubes/ground_truth/anomalous/010_mask.png",
+      "tubes/test/anomalous/011.png": "tubes/ground_truth/anomalous/011_mask.png",
+      "tubes/test/anomalous/012.png": "tubes/ground_truth/anomalous/012_mask.png",
+      "tubes/test/anomalous/013.png": "tubes/ground_truth/anomalous/013_mask.png",
+      "tubes/test/anomalous/014.png": "tubes/ground_truth/anomalous/014_mask.png",
+      "tubes/test/anomalous/015.png": "tubes/ground_truth/anomalous/015_mask.png",
+      "tubes/test/anomalous/016.png": "tubes/ground_truth/anomalous/016_mask.png",
+      "tubes/test/anomalous/017.png": "tubes/ground_truth/anomalous/017_mask.png",
+      "tubes/test/anomalous/018.png": "tubes/ground_truth/anomalous/018_mask.png",
+      "tubes/test/anomalous/019.png": "tubes/ground_truth/anomalous/019_mask.png",
+      "tubes/test/anomalous/020.png": "tubes/ground_truth/anomalous/020_mask.png",
+      "tubes/test/anomalous/021.png": "tubes/ground_truth/anomalous/021_mask.png",
+      "tubes/test/anomalous/022.png": "tubes/ground_truth/anomalous/022_mask.png",
+      "tubes/test/anomalous/023.png": "tubes/ground_truth/anomalous/023_mask.png",
+      "tubes/test/anomalous/024.png": "tubes/ground_truth/anomalous/024_mask.png",
+      "tubes/test/anomalous/025.png": "tubes/ground_truth/anomalous/025_mask.png",
+      "tubes/test/anomalous/026.png": "tubes/ground_truth/anomalous/026_mask.png",
+      "tubes/test/anomalous/027.png": "tubes/ground_truth/anomalous/027_mask.png",
+      "tubes/test/anomalous/028.png": "tubes/ground_truth/anomalous/028_mask.png",
+      "tubes/test/anomalous/029.png": "tubes/ground_truth/anomalous/029_mask.png",
+      "tubes/test/anomalous/030.png": "tubes/ground_truth/anomalous/030_mask.png",
+      "tubes/test/anomalous/031.png": "tubes/ground_truth/anomalous/031_mask.png",
+      "tubes/test/anomalous/032.png": "tubes/ground_truth/anomalous/032_mask.png",
+      "tubes/test/anomalous/033.png": "tubes/ground_truth/anomalous/033_mask.png",
+      "tubes/test/anomalous/034.png": "tubes/ground_truth/anomalous/034_mask.png",
+      "tubes/test/anomalous/035.png": "tubes/ground_truth/anomalous/035_mask.png",
+      "tubes/test/anomalous/036.png": "tubes/ground_truth/anomalous/036_mask.png",
+      "tubes/test/anomalous/037.png": "tubes/ground_truth/anomalous/037_mask.png",
+      "tubes/test/anomalous/038.png": "tubes/ground_truth/anomalous/038_mask.png",
+      "tubes/test/anomalous/039.png": "tubes/ground_truth/anomalous/039_mask.png",
+      "tubes/test/anomalous/040.png": "tubes/ground_truth/anomalous/040_mask.png",
+      "tubes/test/anomalous/041.png": "tubes/ground_truth/anomalous/041_mask.png",
+      "tubes/test/anomalous/042.png": "tubes/ground_truth/anomalous/042_mask.png",
+      "tubes/test/anomalous/043.png": "tubes/ground_truth/anomalous/043_mask.png",
+      "tubes/test/anomalous/044.png": "tubes/ground_truth/anomalous/044_mask.png",
+      "tubes/test/anomalous/045.png": "tubes/ground_truth/anomalous/045_mask.png",
+      "tubes/test/anomalous/046.png": "tubes/ground_truth/anomalous/046_mask.png",
+      "tubes/test/anomalous/047.png": "tubes/ground_truth/anomalous/047_mask.png",
+      "tubes/test/anomalous/048.png": "tubes/ground_truth/anomalous/048_mask.png",
+      "tubes/test/anomalous/049.png": "tubes/ground_truth/anomalous/049_mask.png",
+      "tubes/test/anomalous/050.png": "tubes/ground_truth/anomalous/050_mask.png",
+      "tubes/test/anomalous/051.png": "tubes/ground_truth/anomalous/051_mask.png",
+      "tubes/test/anomalous/052.png": "tubes/ground_truth/anomalous/052_mask.png",
+      "tubes/test/anomalous/053.png": "tubes/ground_truth/anomalous/053_mask.png",
+      "tubes/test/anomalous/054.png": "tubes/ground_truth/anomalous/054_mask.png",
+      "tubes/test/anomalous/055.png": "tubes/ground_truth/anomalous/055_mask.png",
+      "tubes/test/anomalous/056.png": "tubes/ground_truth/anomalous/056_mask.png",
+      "tubes/test/anomalous/057.png": "tubes/ground_truth/anomalous/057_mask.png",
+      "tubes/test/anomalous/058.png": "tubes/ground_truth/anomalous/058_mask.png",
+      "tubes/test/anomalous/059.png": "tubes/ground_truth/anomalous/059_mask.png",
+      "tubes/test/anomalous/060.png": "tubes/ground_truth/anomalous/060_mask.png",
+      "tubes/test/anomalous/061.png": "tubes/ground_truth/anomalous/061_mask.png",
+      "tubes/test/anomalous/062.png": "tubes/ground_truth/anomalous/062_mask.png",
+      "tubes/test/anomalous/063.png": "tubes/ground_truth/anomalous/063_mask.png",
+      "tubes/test/anomalous/064.png": "tubes/ground_truth/anomalous/064_mask.png",
+      "tubes/test/anomalous/065.png": "tubes/ground_truth/anomalous/065_mask.png",
+      "tubes/test/anomalous/066.png": "tubes/ground_truth/anomalous/066_mask.png",
+      "tubes/test/anomalous/067.png": "tubes/ground_truth/anomalous/067_mask.png",
+      "tubes/test/anomalous/068.png": "tubes/ground_truth/anomalous/068_mask.png"
+    }
+  },
+  "adapter_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "quote_checks": [
+    {
+      "quote": "We hypothesize that the change in weights during model adaptation also has a low “intrinsic rank”, leading to our proposed Low-Rank Adaptation (LoRA) approach.",
+      "paper": "2106.09685",
+      "page": 2,
+      "section": "1",
+      "pdfq_grep": "[page 2] ...We hypothesize that the change in weights during model adaptation also has a low “intrinsic rank”, leading to our proposed Low-Rank Adaptation (LoRA) approach...."
+    },
+    {
+      "quote": "We use a random Gaussian initialization for A and zero for B, so ∆W = BA is zero at the beginning of training.",
+      "paper": "2106.09685",
+      "page": 4,
+      "section": "4.1",
+      "pdfq_grep": "[page 4] ...We use a random Gaussian initialization for A and zero for B, so ∆W = BA is zero at the beginning of training...."
+    },
+    {
+      "quote": "We leave the empirical investigation of adapting the MLP layers, LayerNorm layers, and biases to a future work.",
+      "paper": "2106.09685",
+      "page": 5,
+      "section": "4.2",
+      "pdfq_grep": "[page 5] ...We leave the empirical investigation of adapting the MLP layers, LayerNorm layers, and biases to a future work...."
+    },
+    {
+      "quote": "We automatically identify the appropriate layers to attach adapters through traversing the model layers.",
+      "paper": "2403.13372",
+      "page": 4,
+      "section": "4.1 Adapter Attaching",
+      "pdfq_grep": "[page 4] ...We automatically identify the appropriate layers to attach adapters through traversing the model layers...."
+    },
+    {
+      "quote": "However, we do not expect a small r to work for every task or dataset.",
+      "paper": "2106.09685",
+      "page": 10,
+      "section": "7.2 footnote 6",
+      "pdfq_grep": "[page 10] ...However, we do not expect a small r to work for every task or dataset...."
+    },
+    {
+      "quote": "In mixed precision training, we set all trainable parameters to float32 for training stability.",
+      "paper": "2403.13372",
+      "page": 4,
+      "section": "4.1 Precision Adaptation",
+      "pdfq_grep": "[page 4] ...In mixed precision training, we set all trainable parameters to float32 for training stability...."
+    },
+    {
+      "quote": "Our simple linear design allows us to merge the trainable matrices with the frozen weights when deployed, introducing no inference latency compared to a fully ﬁne-tuned model, by construction.",
+      "paper": "2106.09685",
+      "page": 2,
+      "section": "1",
+      "pdfq_grep": "[page 2] ...Our simple linear design allows us to merge the trainable matrices with the frozen weights when deployed, introducing no inference latency compared to a fully ﬁne-tuned model, by construction...."
+    }
+  ],
+  "body_chinese_characters_excluding_quotes_captions_tables_headings_paths_code": 2362,
+  "missing_markdown_targets": []
+}

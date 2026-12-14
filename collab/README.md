@@ -17,7 +17,8 @@ collab/
 ├── build.py              # Markdown -> 6 页 HTML + 数据 + 泄漏扫描
 ├── dist/                 # 生成物（可直接发群）
 ├── tutorial/             # marimo 教程与 best-of-G 脚本
-└── team/                 # 贡献记录、可选三问笔记
+├── team/                 # 贡献记录、可选三问笔记
+└── methodology/          # 6 篇方法学说明（Markdown + 26 张原论文图表 + 复算脚本）
 ```
 
 `dist/` 与 `assets/` 必须保持同级：页面里的图片与脚本用 `../assets/...` 引用，双击 `dist/index.html` 即可离线打开。

@@ -1,0 +1,5 @@
+# Local scratch
+_sources/
+_BRIEF.md
+__pycache__/
+*.pyc
