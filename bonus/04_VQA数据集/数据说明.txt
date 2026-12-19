@@ -1,0 +1,3 @@
+﻿SFT 标注与划分来自公开 MPDD 项目，保留原始 JSON。Direct 和通用 CoT 各 1389 条，包含 888 张正常图和 167 张异常图，异常图各重复三次。cot_prior 为补充标注。正式对照使用 mpdd_test_holdout.json 的 291 张图，mpdd_test_full.json 仅为原始清单。
+grpo 目录按训练日志顺序提供 96 个去重查询的输入和标签。Direct 来自实际训练池，CoT 由原标注、种子 42 的参考图选择和训练日志 ID 重建。评分标签不会拼接进模型输入。
+原始图片、参考缩略图及权重未打包。标注路径与图片来源见 https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/tree/9129612fce17a9a671e2a570eb9d22baf3b3497d/data

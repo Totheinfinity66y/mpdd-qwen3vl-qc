@@ -1,0 +1,5 @@
+﻿01–03 为正式实验，各 96 步。04–05 为 8 步短测，06–07 为 24 步温度对照。汇总 CSV 用于查看，原始 JSON 和 JSONL 保留上传时的内容。
+
+grpo_log.json 由训练程序直接导出 TRL Trainer 的 trainer.state.log_history，包含 step、learning_rate、loss、grad_norm 和 reward 等指标。Direct 另有 trainer/trainer_state.json，其 log_history 与 grpo_log.json 一致。两组正式 CoT 的原始日志包只提供了导出的历史，未附完整 trainer_state.json。
+每步 loss 均按框架输出保留为 0.0。GRPO 的组内优势以均值为中心，记录的标量损失可接近零。请结合非零梯度步数及 verification.json 的权重变化核验训练。不能据此声称损失逐步下降。
+groups.jsonl 保存每组采样、奖励和优势。sft.json 和 grpo.json 分别是训练前后的逐图预测。experiment.json 为训练参数，updates.json 和 verification.json 记录更新统计。正式实验的三份训练日志对应在已有 SFT 适配器上继续执行的 GRPO。原始 SFT 训练日志由基础微调实验单独提供。

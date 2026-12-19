@@ -1,0 +1,4 @@
+﻿method,n,correct,macro_balanced_pct,accuracy_pct,macro_recall_pct,macro_f1_pct,false_negatives,false_positives,invalid
+sft,291,256,85.4373,87.9725,73.7886,77.1912,30,5,0
+combined,291,255,83.0451,87.6289,66.6458,71.8575,35,1,0
+grounded,291,255,83.0451,87.6289,66.6458,71.8575,35,1,0

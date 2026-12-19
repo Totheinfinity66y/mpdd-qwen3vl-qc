@@ -1,0 +1,3 @@
+﻿method,steps,mixed_decisions,nonzero_gradients,update_l2
+combined,96,13,13,0.233156
+grounded,96,13,20,0.254402

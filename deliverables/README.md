@@ -46,4 +46,4 @@ deliverables/
 - 291 张是内部留出集，不是 MPDD 官方测试集；异常训练样本来自原测试集的一部分。
 - 单 seed、单次分层划分；`connector` 留出异常仅 6 张，百分比方差大。
 - CoT 文本为程序化合成监督，不代表模型真实推理。
-- 未执行真实 GRPO；`collab/` 中只有奖励设计与 best-of-G 推理时重排。
+- Bonus 的真实 GRPO 由组员在 Tesla T4 上按 NF4/512² 配对协议执行（Direct 90.99→92.18、CoT 85.44→83.05），结果与日志见 [`bonus/`](../bonus/)，报告见 [`docs/report.md`](../docs/report.md) 第 8 节。该协议的 SFT 基线与本仓库 bf16 成绩不可跨协议相减。

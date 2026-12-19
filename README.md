@@ -21,13 +21,16 @@
 
 指标为六类均衡准确率：每类 `(正常准确率 + 异常准确率) / 2`，再对六类取宏平均。另有 `base-direct`（1,003,520 像素留档）71.46。逐题回答、分类准确率与元数据在 [`deliverables/results/`](deliverables/results/)，汇总见 [`deliverables/summary.csv`](deliverables/summary.csv)。
 
+Bonus 阶段在同一 291 张留出集上、**组员配对 NF4/512² 协议**下对 SFT adapter 做真实 GRPO：Direct 90.99%→92.18%（269→272 题，McNemar p=0.453）、CoT 85.44%→83.05%（256→255 题，p=1.0）；加入位置奖励不改变二元决策，只把非零梯度步数 13→20。该协议与本仓库 bf16 成绩**不可跨协议相减**，详见 [`docs/report.md`](docs/report.md) 第 8 节与 [`bonus/`](bonus/)。
+
 ## 仓库内容
 
 | 路径 | 内容 |
 |---|---|
 | [`collab/`](collab/) | 6 页离线手册（`dist/index.html`）、共享 CSS/JS、3 份 marimo 教程与 GRPO 奖励工作纸 |
 | [`collab/methodology/`](collab/methodology/) | 6 篇面向研究者与工程师的方法学说明：任务建模、基座与视觉输入、LoRA、SFT 数据与训练、评测与统计、GRPO；38 条原文引文、26 张原论文图表截图；导读见 [`collab/methodology/README.md`](collab/methodology/README.md) |
-| [`deliverables/`](deliverables/) | 9 组评估的 `accuracy.csv`、逐题 `answers.json`、`metadata.json`、3 张图，以及 [`logs/`](deliverables/logs/) 训练日志与 loss |
+| [`bonus/`](bonus/) | 组员 GRPO Bonus 材料归档：结果 CSV、复现代码（notebooks/scripts）、实验日志（experiment/verification/sft/grpo/updates、groups.jsonl、summary）、24 张短测说明，以及 `MPDD_GRPO阶段报告.docx`；无权重 |
+| [`deliverables/`](deliverables/) | 9 组评估的 `accuracy.csv`、逐题 `answers.json`、`metadata.json`、4 张图（含 `grpo_overview.png`），以及 [`logs/`](deliverables/logs/) 训练日志与 loss |
 | [`data/`](data/) | MPDD 训练标注、划分、291 题留出题库、12 张样例图；数据卡见 [`data/README.md`](data/README.md) |
 | [`configs/`](configs/) | 三种 LoRA 训练 YAML、实际 adapter 配置、模型结构配置 |
 | [`scripts/`](scripts/) | 数据构建与划分、训练/合并配置生成、评估、重算与绘图脚本 |
@@ -86,7 +89,7 @@ processor = AutoProcessor.from_pretrained(base_id, revision=revision)
 - 留出集是**内部划分**，不是 MPDD 官方测试集；异常训练图来自原测试集的一部分。
 - 单 seed、单次分层划分；`connector` 留出异常仅 6 张，百分比方差大；八组结果的 95% 置信区间见 [05 篇评测方法学说明](collab/methodology/05_evaluation.md)。
 - CoT 是按标签与 mask 程序化生成的**合成监督**，不代表模型真实推理。
-- **未执行真实 GRPO**；`collab/` 中只有奖励设计、组内优势计算与 best-of-G 推理时重排。16 GB 显存跑不动真实 GRPO。
+- Bonus 的**真实 GRPO 已执行**（TRL 0.26.2 `GRPOTrainer`，Tesla T4/NF4/512² 配对协议）：Direct 宏平均 90.99%→92.18%、CoT 85.44%→83.05%；结果、复现代码与日志在 [`bonus/`](bonus/)，报告见 [`docs/report.md`](docs/report.md) 第 8 节。注意其 SFT 基线来自 NF4/512² 协议，与本仓库 bf16 成绩不可跨协议相减。
 
 ## 方法学说明
 

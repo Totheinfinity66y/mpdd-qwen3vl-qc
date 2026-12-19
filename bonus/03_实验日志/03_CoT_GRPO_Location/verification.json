@@ -1,0 +1,12 @@
+{
+  "style": "cot_generic",
+  "source": "https://github.com/Totheinfinity66y/mpdd-qwen3vl-qc/releases/tag/lora-v1.0",
+  "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+  "input_sha256": "5bdb790f93a860dc8eab44413f01eb514b5e2183d5595cbc545cabd362abc479",
+  "output_sha256": "6939b80db64cf9a00a607992460cd23a7b29ce0a96575cf13c12ecb8584dbd8f",
+  "parameter_count": 33030144,
+  "changed_tensors": 504,
+  "update_norm": 0.2544015065387972,
+  "verified_groups": 96,
+  "nonzero_gradient_steps": 20
+}

@@ -1,0 +1,4 @@
+﻿variant,method,steps,nonzero_gradient_steps,mixed_decision_groups,adapter_delta_l2,training_seconds
+direct,combined,96,9,9,0.221183,1587.42
+cot_generic,combined,96,13,13,0.233156,1874.7
+cot_generic,grounded,96,20,13,0.254402,1865.63

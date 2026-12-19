@@ -1,0 +1,6 @@
+﻿variant,method,n,correct,macro_balanced_pct,accuracy_pct,macro_recall_pct,macro_f1_pct,false_negatives,false_positives,invalid
+direct,sft,291,269,90.9889,92.4399,86.1738,88.3028,15,7,0
+direct,combined,291,272,92.1784,93.4708,88.6383,90.2139,12,7,0
+cot_generic,sft,291,256,85.4373,87.9725,73.7886,77.1912,30,5,0
+cot_generic,combined,291,255,83.0451,87.6289,66.6458,71.8575,35,1,0
+cot_generic,grounded,291,255,83.0451,87.6289,66.6458,71.8575,35,1,0

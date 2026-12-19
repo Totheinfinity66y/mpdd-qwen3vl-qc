@@ -1,0 +1,8 @@
+{
+  "groups": 96,
+  "nonconstant": 13,
+  "different_decisions": 13,
+  "lora_delta_l2": 0.23315573694685646,
+  "nonzero_grad_steps": 13,
+  "peak_allocated_gib": 5.3521013259887695
+}

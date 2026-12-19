@@ -1,0 +1,52 @@
+{
+  "args": {
+    "mode": "grpo",
+    "source": null,
+    "model": "/tmp/mpdd-fb7af51d8094/models/Qwen3-VL-4B-Instruct",
+    "images": "raw/mpdd",
+    "adapter": "adapters/direct",
+    "merged_sft": false,
+    "processor": null,
+    "out": "/kaggle/working/direct-d3f71peo/direct",
+    "style": "direct",
+    "nf4": true,
+    "side": 512,
+    "seed": 42,
+    "sft_per_cell": 8,
+    "rl_per_cell": 8,
+    "eval_per_cell": 0,
+    "sft_batch": 4,
+    "eval_batch": 1,
+    "last_layers": 12,
+    "sft_lr": 0.0001,
+    "rl_lr": 5e-06,
+    "steps": 96,
+    "group": 4,
+    "micro": 1,
+    "temperature": 1.2,
+    "reward_mode": "combined",
+    "max_new": 12,
+    "eval_max_new": 128,
+    "beta": 0.0,
+    "checkpointing": true,
+    "skip_eval": false
+  },
+  "input_lora_sha256": "1bfaf144b3d96a88915744576ec9a230e1c251f1e144a5e27324a80ceb25dcca",
+  "split": {
+    "train_queries": 1055,
+    "eval_queries": 291,
+    "train_A": 167,
+    "eval_A": 115,
+    "shared_sha256": 0
+  },
+  "gpu": "Tesla T4",
+  "versions": {
+    "transformers": "4.57.6",
+    "torch": "2.11.0+cu130",
+    "trl": "0.26.2",
+    "peft": "0.18.1",
+    "accelerate": "1.12.0",
+    "datasets": "4.5.0",
+    "bitsandbytes": "0.49.2"
+  }
+}
